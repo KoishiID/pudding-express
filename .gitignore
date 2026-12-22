@@ -1,0 +1,46 @@
+# Python build and development environments
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env/
+.tox/
+.nox/
+build/
+dist/
+*.whl
+pip-wheel-metadata/
+
+# Test runs and editor caches
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Credentials and machine-local configuration
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+*.local.*
+secrets/
+
+# Personal exports and calendar snapshots; keep the curated demo in docs/.
+/output/
+/preview/
+/private/
+/local-days.json
+/calendar.json
+/pudding.gif
+/pudding.png

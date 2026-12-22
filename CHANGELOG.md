@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.1.0rc3 — 2026-12-22 · Pre-release
+
+- Optional agent setup for an existing public generator copy and a separate profile, including read-only planning, manual run verification, README markers and daily opt-in.
+- The rendering CLI remains independent of GitHub CLI and never pushes changes.
+
+## 0.1.0rc2 — Internal preview
+
+- Auto, full and compact playback with landing-preserving frame selection; transparent GIF patches omit unchanged pixels.
+- Strawberry, mint and twilight palettes. The offline demo still uses synthetic activity.
+- Optional workflow for a public copy, with a separate image publishing job. Read-only PR CI stays independent.
+- Fork, review and commit guidance; daily scheduling is opt-in.
+
+## 0.1.0rc1 — Internal preview
+
+- Standalone CLI with an offline example and optional public GitHub calendar input.
+- Three-column centered pickup route, four pixel dessert types and landing-based scoring.
+- Looping GIF and reduced-motion PNG; no profile-specific branding, account credentials or automated writes.
