@@ -15,6 +15,7 @@ dependencies = ["Pillow>=12.3,<14"]
 
 [project.scripts]
 pudding-express = "pudding_express.__main__:main"
+pudding-serve = "pudding_express.api:main"
 
 [project.optional-dependencies]
 dev = ["ruff==0.14.10"]

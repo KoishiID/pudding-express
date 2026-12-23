@@ -6,6 +6,16 @@
 
 示例是合成数据，22 个活跃日、147 次贡献，不代表个人履历。
 
+## 新增：猫车、换装与博客嵌入
+
+[猫车实图与素材模板](docs/SKINS.md) · [两张图嵌入博客 / 自托管 HTTPS API](docs/EMBED.md)
+
+~~~sh
+python -m pudding_express --demo --theme cart --output output/cart
+~~~
+
+默认导出纯日历，传 --show-tools 可显示技术栈标签。内置猫车是原创橙猫；有自己的 PNG 时，用 --skin 指定本地素材目录。HTTPS 服务需要自行配置证书并启动，不会自动发布。
+
 ## 给 Agent 一句话
 
 > 帮我把布丁猫装到我的 GitHub 主页，每天自动更新。按 docs/AGENT_SETUP.md 操作，保留原有内容，先核对目标，再验证效果。
@@ -35,7 +45,7 @@ macOS / Linux 把上述解释器路径换成 .venv/bin/python。安装阶段需�
 
 - 两种输入二选一。生成的 pudding.gif 与 pudding.png 在指定目录，默认 output。会覆盖同名文件，请选专用目录。每个文件单独替换，不保证两份文件同时替换。同一份 350 天合成样例，旧版为 10.67 MB / 114.6 秒，新版自动模式为 1.71 MB / 40.04 秒。实际取决于日历分布。
 - 仅读取未登录也能看到的贡献日历，包括用户选择公开的匿名贡献。依赖 GitHub 英文网页结构，页面异常或总数不一致时会停止。空日历可用，取数失败不会冒充零贡献。
-- 车停在三列的正中间。一波每列最多一份；日期不重复，计数按真实贡献累加。工具不包含个人主页的技术栈装饰或动漫角色素材。
+- 车停在三列的正中间。一波每列最多一份；日期不重复，计数按真实贡献累加。默认不显示技术栈，不包含个人主页图片或动漫角色素材。
 - 想挂到自己的主页？把两张图放进个人主页仓库的 assets 目录，按[英文说明](README.md#add-it-to-a-profile)粘贴支持减少动态效果的 HTML。本地 CLI 不写 Git；自动更新需在你自己的副本启用。
 
 ## 外观和节奏
@@ -44,7 +54,7 @@ macOS / Linux 把上述解释器路径换成 .venv/bin/python。安装阶段需�
 pudding-express --demo --theme twilight --mode compact --output output/twilight
 ~~~
 
-- --theme：strawberry 草莓粉（默认）、mint 薄荷绿、twilight 暮紫。
+- --theme：strawberry 草莓粉（默认）、mint 薄荷绿、twilight 暮紫、cart 夜行猫车。
 - --mode：auto 默认在完整动画超过 900 帧时切换精简模式；full 保留所有动作；compact 保留每波起跳、两个空中姿势和落篮帧，减少等待时间。不会改变得分。
 
 ## 参与开发

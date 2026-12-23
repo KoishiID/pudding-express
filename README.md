@@ -8,6 +8,16 @@ A little cat parks under three weeks of your GitHub calendar and catches falling
 
 *Offline example: 22 active days, 147 contributions. No real account data.*
 
+## Night cart and website embeds
+
+[Cart preview and PNG skins](docs/SKINS.md) · [Static HTML and self-hosted HTTPS](docs/EMBED.md)
+
+~~~sh
+python -m pudding_express --demo --theme cart --output output/cart
+~~~
+
+The optional technology strip is off by default. Use --show-tools to opt in. The HTTPS server is separate; it never renders arbitrary requests or starts automatically.
+
 ## Ask an agent
 
 > Set up Pudding Express on my GitHub profile with daily refreshes. Follow docs/AGENT_SETUP.md, keep existing content and verify the result.
@@ -61,7 +71,7 @@ The CLI never commits, pushes or schedules itself. Re-run it to refresh local fi
 pudding-express --demo --theme mint --mode compact --output output/mint
 ~~~
 
-- **--theme**: strawberry (default), mint or twilight. Flavor and layout still follow the data.
+- **--theme**: strawberry (default), mint, twilight or cart. The cart theme maps levels to four supplies.
 - **--mode**: auto (default) switches to compact above 900 full frames. Full preserves every animation step. Compact skips travel and idle frames but keeps every launch, two in-flight poses and each landing. Use lowercase values: auto, full, compact.
 
 ## What the cart does
@@ -69,7 +79,7 @@ pudding-express --demo --theme mint --mode compact --output output/mint
 - Sunday starts each column. GitHub's four activity levels map to cookies, doughnuts, puddings and parfaits. The same date and level give the same design.
 - The route minimizes stops, then overlap, then the cost of putting high-level days off center. Edge windows may share a column but never score a date twice.
 - Each wave takes at most one dessert per column. Points appear on landing. The basket shows only the most recent items. Zero activity is valid; a missing calendar is not.
-- Output is 960 × 360. On a synthetic 350-day calendar, auto cut a 114.6 s, 10.67 MB GIF to 40.04 s and 1.71 MB versus rc1. Your results will vary. Use the PNG alone for a lightweight page. Frame deltas are encoded incrementally. The PNG shows the final score.
+- Output is 960 × 360, or 960 × 444 with --show-tools. On a synthetic 350-day calendar, auto cut a 114.6 s, 10.67 MB GIF to 40.04 s and 1.71 MB versus rc1. Your results will vary. Use the PNG alone for a lightweight page. Frame deltas are encoded incrementally. The PNG shows the final score.
 
 ## Limitations
 

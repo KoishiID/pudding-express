@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Serve pre-rendered PNGs and GIFs over HTTPS. A visitor never starts a render.
+
 - Night cart, local sprite sheets and an optional footer. Run `pudding-express --version` to check which build is actually installed.
 
 ## 0.1.0rc3 — 2026-12-22 · Pre-release
