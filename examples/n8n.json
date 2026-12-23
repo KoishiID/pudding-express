@@ -1,0 +1,93 @@
+{
+  "name": "Pudding Express · image links (manual destination)",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "nodes": [
+    {
+      "id": "12a11a58-5eab-46fd-8da0-bbcd04ca7251",
+      "name": "Receive a calendar update",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "pudding-calendar",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "webhookId": "12a11a58-5eab-46fd-8da0-bbcd04ca7251"
+    },
+    {
+      "id": "02424354-68b3-4ebe-8b25-408174dd7f56",
+      "name": "Choose a destination after this node",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        270,
+        0
+      ],
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "field-0",
+              "name": "event",
+              "value": "={{ $json.body.event }}",
+              "type": "string"
+            },
+            {
+              "id": "field-1",
+              "name": "repository",
+              "value": "={{ $json.body.repository }}",
+              "type": "string"
+            },
+            {
+              "id": "field-2",
+              "name": "revision",
+              "value": "={{ $json.body.revision }}",
+              "type": "string"
+            },
+            {
+              "id": "field-3",
+              "name": "gif",
+              "value": "={{ $json.body.gif }}",
+              "type": "string"
+            },
+            {
+              "id": "field-4",
+              "name": "png",
+              "value": "={{ $json.body.png }}",
+              "type": "string"
+            },
+            {
+              "id": "field-5",
+              "name": "latest",
+              "value": "={{ $json.body.latest }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Receive a calendar update": {
+      "main": [
+        [
+          {
+            "node": "Choose a destination after this node",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

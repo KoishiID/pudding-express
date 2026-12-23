@@ -10,7 +10,7 @@ A little cat parks under three weeks of your GitHub calendar and catches falling
 
 ## Studio
 
-Open [the static site](docs/index.html) from a local checkout or use your own Pages deployment. Remix a preset, save parts and drag layers. Export pudding.json to the root of your generator fork, then run the workflow to render your own calendar. [Studio guide](docs/STUDIO.md) · [Create a skin with an AI assistant](skills/pudding-wish/SKILL.md)
+Open [the static site](docs/index.html) from a local checkout or use your own Pages deployment. Remix a preset, save parts and drag layers. Export pudding.json to the root of your generator fork, then run the workflow to render your own calendar. [Optional notifications](docs/DELIVERY.md) · [Studio guide](docs/STUDIO.md) · [Create a skin with an AI assistant](skills/pudding-wish/SKILL.md)
 
 ## Night cart and website embeds
 

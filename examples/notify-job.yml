@@ -1,0 +1,25 @@
+# Optional example. Copy this job under jobs: in profile.yml in your own reviewed fork.
+# Nothing in examples/ runs automatically. Configure ONLY the destination you use.
+notify:
+  needs: publish
+  if: >-
+    needs.publish.outputs.changed == 'true' &&
+    vars.PUDDING_NOTIFY == 'webhook'
+  runs-on: ubuntu-24.04
+  timeout-minutes: 3
+  permissions:
+    contents: read
+  steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1
+      with:
+        python-version: '3.12'
+    - run: python -m pip install .
+    - name: Send the new image URLs once
+      env:
+        REVISION: ${{ needs.publish.outputs.revision }}
+        PUDDING_WEBHOOK: ${{ secrets.PUDDING_WEBHOOK }}
+        PUDDING_WEBHOOK_TOKEN: ${{ secrets.PUDDING_WEBHOOK_TOKEN }}
+      run: python -m pudding_express.notify --target webhook --repo "$GITHUB_REPOSITORY" --revision "$REVISION" --send

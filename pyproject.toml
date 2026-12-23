@@ -18,6 +18,7 @@ pudding-express = "pudding_express.__main__:main"
 pudding-serve = "pudding_express.api:main"
 
 [project.optional-dependencies]
+notify = ["apprise>=1.9,<2"]
 dev = ["ruff==0.14.10"]
 
 [tool.setuptools.dynamic]
