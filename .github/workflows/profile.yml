@@ -1,6 +1,9 @@
 name: Make my dessert calendar
 
 on:
+  push:
+    paths:
+      - pudding.json
   workflow_dispatch:
   schedule:
     - cron: '27 3 * * *'
