@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Pudding Express · Studio</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="studio/style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <div class="brand">
+          <canvas id="logo" width="32" height="28"></canvas
+          ><strong>Pudding Express</strong>
+        </div>
+        <nav>
+          <button id="explore" data-msg="gallery"></button
+          ><button id="design" data-msg="edit"></button
+          ><button id="favorites" data-msg="library"></button>
+        </nav>
+        <div class="right">
+          <select id="language" aria-label="Language">
+            <option value="zh">中文</option>
+            <option value="en">EN</option>
+            <option value="ja">日本語</option></select
+          ><button class="icon" id="help" title="Help" aria-label="Help">
+            ?</button
+          ><a
+            href="https://github.com/KoishiID/pudding-express"
+            target="_blank"
+            rel="noopener noreferrer"
+            >GitHub ↗</a
+          >
+        </div>
+      </div>
+    </header>
+    <main>
+      <section id="browse">
+        <div class="welcome">
+          <div>
+            <span class="sectiontag">PUDDING / MARKET</span>
+            <h1 id="heading"></h1>
+            <p id="lead"></p>
+          </div>
+          <button id="new" class="dark" data-msg="new"></button>
+        </div>
+        <div class="filter">
+          <div id="categories"></div>
+          <input id="search" type="search" maxlength="60" aria-label="Search" />
+        </div>
+        <div id="grid"></div>
+      </section>
+      <section id="editor" hidden>
+        <div class="toolbar">
+          <button id="back" class="ghost" data-msg="back"></button
+          ><input id="name" maxlength="50" aria-label="Name" />
+          <div class="actions">
+            <button id="undo" title="Undo" aria-label="Undo">↶</button
+            ><button id="save" data-msg="save"></button
+            ><button id="share" data-msg="share"></button
+            ><button class="dark" id="export" data-msg="export"></button>
+          </div>
+        </div>
+        <div class="workspace">
+          <div class="left">
+            <div class="board">
+              <div class="sub">
+                <span class="tiny" id="previewLabel"></span
+                ><strong id="meter">960 × 360</strong>
+              </div>
+              <div id="artbox">
+                <canvas
+                  id="art"
+                  width="960"
+                  height="360"
+                  tabindex="0"
+                  aria-label="Calendar preview"
+                ></canvas>
+              </div>
+              <div class="transport">
+                <button class="round" id="play" aria-label="Play or pause">
+                  Ⅱ</button
+                ><input
+                  type="range"
+                  id="time"
+                  min="0"
+                  value="0"
+                  aria-label="Timeline"
+                /><span id="clock"></span>
+              </div>
+            </div>
+            <div id="move">
+              <div id="dragrow">
+                <label for="layer" data-msg="layer"></label
+                ><select id="layer"></select
+                ><label>X <input id="posx" type="number" step="1" /></label
+                ><label>Y <input id="posy" type="number" step="1" /></label
+                ><button id="reset" class="ghost" data-msg="reset"></button>
+              </div>
+              <p class="hint" data-msg="drag"></p>
+            </div>
+            <div class="prompts">
+              <div>
+                <b data-msg="wish"></b>
+                <p class="hint" data-msg="wishHelp"></p>
+              </div>
+              <button id="wish" data-msg="prompt"></button>
+            </div>
+          </div>
+          <aside>
+            <div id="panels"></div>
+            <div id="controls"></div>
+          </aside>
+        </div>
+      </section>
+      <footer>
+        <span data-msg="local"></span
+        ><a
+          href="https://github.com/KoishiID/pudding-express/tree/feat/cart-embed"
+          target="_blank"
+          rel="noopener"
+          >KoishiID / pudding-express ↗</a
+        >
+      </footer>
+    </main>
+    <dialog id="modal">
+      <div class="modalhead">
+        <b id="dialogTitle"></b><button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="dialogBody"></div>
+    </dialog>
+    <div id="status" role="status" aria-live="polite"></div>
+    <input
+      hidden
+      id="import"
+      type="file"
+      accept="application/json,.json"
+    /><input hidden id="image" type="file" accept="image/png" />
+    <script src="studio/media.js"></script>
+    <script src="studio/catalog.js"></script>
+    <script src="studio/paint.js"></script>
+    <script src="studio/encode.js"></script>
+    <script src="studio/app.js"></script>
+  </body>
+</html>
