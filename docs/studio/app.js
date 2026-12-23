@@ -421,7 +421,10 @@
     if (own) {
       for (const part of db.parts) {
         const { key, val } = part;
-        if (!Object.hasOwn(options, key) || !options[key].includes(val))
+        if (
+          !Object.hasOwn(options, key) ||
+          (!options[key].includes(val) && val !== "custom")
+        )
           continue;
         if (
           !["all", key].includes(category) ||
@@ -440,15 +443,17 @@
         );
         item.append(
           cap,
-          partTile(
-            key,
-            val,
-            () => {
-              change(() => choose(key, val));
-              switchTo("edit");
-            },
-            false,
-          ),
+          val === "custom"
+            ? localTile(key, part.data, false)
+            : partTile(
+                key,
+                val,
+                () => {
+                  change(() => choose(key, val));
+                  switchTo("edit");
+                },
+                false,
+              ),
         );
         grid.append(item);
       }
@@ -484,7 +489,7 @@
   function partTile(key, val, fn, hearts = true) {
     const holder = create(
         "div",
-        "option" + (card[key] === val ? " chosen" : ""),
+        "option" + (card[key] === val && !customPart(key) ? " chosen" : ""),
       ),
       b = button("", fn);
     b.dataset.part = key;
@@ -529,8 +534,97 @@
     }
     return holder;
   }
+  function customPart(key) {
+    if (key === "palette") return card.colors;
+    if (key === "items")
+      return Object.keys(card.assets).some((k) => k.startsWith("item-"))
+        ? [1, 2, 3, 4].map(
+            (i) => card.assets["item-" + i] || M.items[card.items][i - 1],
+          )
+        : null;
+    return card.assets[key];
+  }
+  function localTile(key, data, inStudio) {
+    const holder = create("div", "option" + (inStudio ? " chosen" : ""));
+    const b = button("", async () => {
+      if (inStudio) {
+        panel = "art";
+        controls();
+        return;
+      }
+      try {
+        const next = clone(card);
+        if (key === "palette") next.colors = clone(data);
+        else if (key === "items")
+          data.forEach((v, i) => (next.assets["item-" + (i + 1)] = v));
+        else next.assets[key] = data;
+        next.author = "";
+        next.license = "";
+        await validate(next);
+        change(() => (card = next));
+        switchTo("edit");
+      } catch {
+        status(t("bad"));
+      }
+    });
+    b.dataset.custom = key;
+    if (key === "palette") b.append(chips(data));
+    else {
+      const canvas = create("canvas");
+      canvas.width = key === "scene" ? 142 : 64;
+      canvas.height = 56;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      for (const [i, url] of (key === "items" ? data : [data]).entries()) {
+        if (
+          typeof url !== "string" ||
+          !url.startsWith("data:image/png;base64,")
+        )
+          continue;
+        const img = Paint.load(url);
+        img
+          .decode()
+          .then(() => {
+            if (key === "actor" || key === "partner")
+              ctx.drawImage(img, 0, 0, 32, 28, 0, 0, 64, 56);
+            else if (key === "items")
+              ctx.drawImage(
+                img,
+                8 + (i % 2) * 25,
+                3 + Math.floor(i / 2) * 25,
+                24,
+                24,
+              );
+            else ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          })
+          .catch(() => status(t("bad")));
+      }
+      b.append(canvas);
+    }
+    b.append(create("span", "", t("custom")));
+    holder.append(b);
+    if (inStudio) {
+      const name = key === "partner" ? "actor" : key;
+      const found = db.parts.find(
+        (x) =>
+          x.key === name &&
+          x.val === "custom" &&
+          JSON.stringify(x.data) === JSON.stringify(data),
+      );
+      const star = starButton(!!found, () => {
+        if (found) db.parts = db.parts.filter((a) => a !== found);
+        else db.parts.push({ key: name, val: "custom", data: clone(data) });
+        if (persist()) status(t(found ? "removed" : "added"));
+        controls();
+      });
+      star.classList.add("star");
+      holder.append(star);
+    }
+    return holder;
+  }
   function row(k) {
     const wrapper = create("div", "rowlist " + k);
+    if (customPart(k)) wrapper.append(localTile(k, customPart(k), true));
     for (const val of options[k])
       wrapper.append(
         partTile(k, val, () => {
