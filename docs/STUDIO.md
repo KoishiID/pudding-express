@@ -17,6 +17,8 @@
 - 找开源作品：浏览 [pudding-express 主题标签](https://github.com/topics/pudding-express) 或搜索 [配方文件](https://github.com/search?q=filename%3Apudding.json+%22schema%22&type=code)。搜索结果不是审核背书，可能需要登录，也可能还没有投稿。只拿 JSON 和 PNG，不执行陌生脚本。
 - 分享自己的作品：在文案中填写作者和实际许可。用分享菜单复制纯配方链接，或者把 JSON、预览 PNG 和署名许可一起放进自己的公开仓库并添加 pudding-express topic。要申请收入项目广场，请先在项目 Issues 贴作品链接、静态预览、作者和素材来源；审核后再纳入。**不会自动提交、自动代发或替你重新授权素材。**
 
+[投稿规范 / Community shelf](../gallery/README.md) · [AI 许愿流程 / Wish skill](../skills/pudding-wish/SKILL.md) · [自动刷新和升级 / Workflow](AUTOMATION.md)
+
 ## Local renderer / 本地真实输出
 
 ~~~sh

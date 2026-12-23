@@ -10,6 +10,12 @@ Use a public copy of this repository, **not** a copy of the workflow file by its
 
 The output branch must be absent or dedicated to pudding.gif and pudding.png only. If you have a different output branch, use a separate repository instead. Review the default **public** visibility: anyone can fetch these files. The input is the public calendar, including any counts the profile owner already chose to show. Private repository access is not needed.
 
+## Change skins without changing your image URL / 原地址换装
+
+Put the Studio export **pudding.json** on your own generator's default branch at the repository root, not in output. Run the workflow once manually. A card takes precedence over THEME, MODE and SHOW_TOOLS; the source login and schedule remain separate. Without the file, the variables below still work. Invalid settings fail before publication. The render job installs Noto CJK if missing for custom text. It has no repository write token. The publish job emits changed and revision outputs after the push; a downstream notifier can skip identical results.
+
+已有主页先看图片地址来自哪里。链接指向旧版个人仓库时，单独升级本项目不会更换那份脚本。先在独立生成副本跑通并确认两张图，再由本人决定是否一次性改链接。相同副本里换装只更新根目录的 pudding.json，点一次 Run workflow，不动主页。想回退，恢复上一份配方后再运行；删掉配方则恢复变量设置。程序升级单独同步经审阅的源码提交，保留个人配方。运行日志的 --version 与 workflow 的源提交一起标识代码，output 的提交标识成图，三者不是同一个版本。自动刷新不等于自动升级。
+
 ## Variables / 配置
 
 Settings → Secrets and variables → Actions → **Variables** → New repository variable. Use ordinary variables, never secrets or personal tokens.

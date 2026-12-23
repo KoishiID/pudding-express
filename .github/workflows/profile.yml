@@ -28,6 +28,13 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m pip install .
+      - name: Install CJK glyphs for custom labels
+        if: hashFiles('pudding.json') != ''
+        run: |
+          if ! test -f /usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends fonts-noto-cjk
+          fi
       - name: Read the public calendar and render locally
         env:
           LOGIN: ${{ vars.PUDDING_USER || github.repository_owner }}
@@ -35,6 +42,13 @@ jobs:
           MODE: ${{ vars.PUDDING_MODE || 'auto' }}
           SHOW_TOOLS: ${{ vars.PUDDING_SHOW_TOOLS || 'false' }}
         run: |
+          set -euo pipefail
+          python -m pudding_express --version
+          if [[ -f pudding.json ]]; then
+            test ! -L pudding.json || { echo 'Expected a regular pudding.json file' >&2; exit 1; }
+            python -m pudding_express --user="$LOGIN" --settings pudding.json --output output
+            exit 0
+          fi
           case "$SHOW_TOOLS" in
             true) strip=--show-tools ;;
             false) strip=--no-show-tools ;;
@@ -52,6 +66,9 @@ jobs:
 
   publish:
     needs: render
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
+      revision: ${{ steps.publish.outputs.revision }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
@@ -62,6 +79,7 @@ jobs:
           name: dessert-calendar
           path: images
       - name: Update only the two files on the dedicated output branch
+        id: publish
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -91,7 +109,11 @@ jobs:
           if ! git diff --cached --quiet; then
             git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Refresh dessert calendar'
             git push origin HEAD:refs/heads/output
+            echo 'changed=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'changed=false' >> "$GITHUB_OUTPUT"
           fi
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           url="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/output"
           {
             echo 'Copy this snippet into your profile README:'

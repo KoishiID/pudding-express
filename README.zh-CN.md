@@ -6,6 +6,10 @@
 
 示例是合成数据，22 个活跃日、147 次贡献，不代表个人履历。
 
+## 广场与工作台
+
+下载这个分支后用浏览器打开 [工作台](docs/index.html)，也可以在自己的 Pages 上托管。选一张卡、收藏部件、拖动排版；下载 pudding.json 放入生成副本根目录，再运行一次工作流。网页预览为合成数据，自动更新使用自己的公开日历。[完整操作](docs/STUDIO.md) · [向 AI 许愿](skills/pudding-wish/SKILL.md)
+
 ## 新增：猫车、换装与博客嵌入
 
 [猫车实图与素材模板](docs/SKINS.md) · [两张图嵌入博客 / 自托管 HTTPS API](docs/EMBED.md)

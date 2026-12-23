@@ -325,7 +325,12 @@
     $("categories").replaceChildren();
     const cats = own
       ? ["all", "mine", "actor", "scene", "palette", "vehicle", "items"]
-      : ["all", "solo", "duo"];
+      : [
+          "all",
+          "solo",
+          "duo",
+          ...(gallery.some((e) => e.community) ? ["community"] : []),
+        ];
     for (const k of cats)
       $("categories").append(
         button(
@@ -359,7 +364,8 @@
       ]
         .join(" ")
         .toLowerCase();
-      if (!hay.includes(q)) continue;
+      if (!hay.includes(q) || (category === "community" && !entry.community))
+        continue;
       if (
         (category === "solo" && c.partner !== "none") ||
         (category === "duo" && c.partner === "none")
@@ -883,6 +889,14 @@
   };
   async function init() {
     await Paint.ready();
+    for (const entry of window.COMMUNITY || []) {
+      if (!/^community-[a-z0-9-]+$/.test(entry.id)) continue;
+      gallery.push({
+        id: entry.id,
+        card: await validate(entry.card),
+        community: true,
+      });
+    }
     const ctx = $("logo").getContext("2d");
     ctx.drawImage(Paint.load(M.actors.pudding), 0, 0, 32, 28, 0, 0, 32, 28);
     try {
