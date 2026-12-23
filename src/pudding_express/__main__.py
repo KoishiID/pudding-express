@@ -5,8 +5,9 @@ import sys
 from http.client import HTTPException
 from pathlib import Path
 
-from .art import THEMES
+from . import __version__
 from .calendar import demo_calendar, fetch_calendar
+from .options import MODES, THEME_NAMES, check_login, settings, variant
 from .render import render
 
 
@@ -14,6 +15,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(
         description="Generate a pixel-art contribution calendar and a static fallback."
     )
+    parser.add_argument("--version", action="version", version=f"pudding-express {__version__}")
     source = parser.add_mutually_exclusive_group(required=True)
     source.add_argument(
         "--demo", action="store_true", help="Use synthetic contributions offline"
@@ -29,17 +31,40 @@ def main() -> int:
     )
     parser.add_argument(
         "--mode",
-        choices=("auto", "full", "compact"),
-        default="auto",
+        choices=MODES,
         help="Automatically shorten dense maps, or force a playback mode",
     )
+    parser.add_argument("--theme", choices=THEME_NAMES, help="Visual theme")
     parser.add_argument(
-        "--theme", choices=tuple(THEMES), default="strawberry", help="Color palette"
+        "--settings", type=Path, help="JSON file; explicit flags take precedence"
+    )
+    parser.add_argument(
+        "--show-tools",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="Include the optional technology strip (off by default)",
+    )
+    parser.add_argument("--skin", type=Path, help="Local PNG override directory for cart")
+    parser.add_argument(
+        "--catalog", type=Path, help="Generate a named variant under a dedicated image API root"
     )
     args = parser.parse_args()
     try:
+        config = settings(args.settings)
+        theme = args.theme or config.get("theme", "strawberry")
+        mode = args.mode or config.get("mode", "auto")
+        show_tools = (
+            config.get("show_tools", False) if args.show_tools is None else args.show_tools
+        )
+        if args.catalog is not None:
+            if args.output != Path("output"):
+                parser.error("Choose either --catalog or --output")
+            name = "demo" if args.demo else check_login(args.user)
+            args.output = args.catalog / name / variant(theme, mode, show_tools)
         days = demo_calendar() if args.demo else fetch_calendar(args.user)
-        render(days, args.output, mode=args.mode, theme=args.theme)
+        render(
+            days, args.output, mode=mode, theme=theme, show_tools=show_tools, skin_dir=args.skin
+        )
     except (ValueError, OSError, HTTPException) as error:
         print(f"pudding-express: {error}", file=sys.stderr)
         return 1

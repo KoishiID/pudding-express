@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Night cart, local sprite sheets and an optional footer. Run `pudding-express --version` to check which build is actually installed.
+
 ## 0.1.0rc3 — 2026-12-22 · Pre-release
 
 - Optional agent setup for an existing public generator copy and a separate profile, including read-only planning, manual run verification, README markers and daily opt-in.

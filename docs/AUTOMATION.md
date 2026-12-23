@@ -18,7 +18,8 @@ Settings → Secrets and variables → Actions → **Variables** → New reposit
 | --- | --- | --- |
 | PUDDING_ENABLED | unset | Set to true for scheduled updates / 开启定时更新 |
 | PUDDING_USER | repository owner | Public user login, not a URL / 个人账号名；组织仓库请指定用户 |
-| PUDDING_THEME | strawberry | strawberry / mint / twilight |
+| PUDDING_THEME | strawberry | strawberry / mint / twilight / cart |
+| PUDDING_SHOW_TOOLS | false | true adds an 84 px label strip / 默认隐藏技术栈，设为 true 开启 |
 | PUDDING_MODE | auto | auto / full / compact |
 
 Manual runs work without the schedule variable. Changes take effect on the next run. The schedule is **03:27 UTC daily (北京时间 11:27)**; GitHub may delay or disable inactive schedules. Remove the variable to skip future scheduled updates, or disable the workflow to stop triggers entirely. Reverting the profile snippet or disabling the workflow does not remove published files or history.

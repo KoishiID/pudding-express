@@ -33,7 +33,14 @@ jobs:
           LOGIN: ${{ vars.PUDDING_USER || github.repository_owner }}
           THEME: ${{ vars.PUDDING_THEME || 'strawberry' }}
           MODE: ${{ vars.PUDDING_MODE || 'auto' }}
-        run: python -m pudding_express --user="$LOGIN" --theme="$THEME" --mode="$MODE" --output output
+          SHOW_TOOLS: ${{ vars.PUDDING_SHOW_TOOLS || 'false' }}
+        run: |
+          case "$SHOW_TOOLS" in
+            true) strip=--show-tools ;;
+            false) strip=--no-show-tools ;;
+            *) echo 'PUDDING_SHOW_TOOLS must be true or false' >&2; exit 1 ;;
+          esac
+          python -m pudding_express --user="$LOGIN" --theme="$THEME" --mode="$MODE" "$strip" --output output
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:
           name: dessert-calendar

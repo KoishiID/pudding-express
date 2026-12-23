@@ -2,12 +2,14 @@ from math import pi, sin
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
-from .art import PALETTE, THEMES, Canvas, background, label, outlined_icon
+from .art import PALETTE, THEMES, Canvas, background, font, label, outlined_icon
 from .calendar import Day
+from .cart import COLORS, CartSkin
 from .gif import encode_gif
 from .route import FLIGHT, FRAME_MS, plan_route, position, timeline
+from .strip import tools_strip
 from .sweets import draw_dessert
 
 
@@ -29,7 +31,7 @@ def highlight_pickup(canvas, x):
     canvas.pill(150, 12, 95, 14, "P")
 
 
-def draw_calendar(layer, pickups, station, tick):
+def draw_calendar(layer, pickups, station, tick, paint=draw_dessert):
     landed = []
     flying = []
     score = 0
@@ -44,11 +46,11 @@ def draw_calendar(layer, pickups, station, tick):
                 score += drop.day.count
             if i == station and tick >= drop.launch and not arrived:
                 flying.append((drop, tick - drop.launch))
-            draw_dessert(layer, drop.day, tx, ty, taken, size=7)
+            paint(layer, drop.day, tx, ty, taken, size=7)
     return landed, flying, score
 
 
-def draw_frame(index, frame, fixed, pickups, total, palette=PALETTE):
+def draw_frame(index, frame, fixed, pickups, total, palette=PALETTE, skin=None):
     station, tick, x = frame
     pic = fixed.copy()
     canvas = Canvas(palette=palette)
@@ -56,7 +58,8 @@ def draw_frame(index, frame, fixed, pickups, total, palette=PALETTE):
     if tick >= 0:
         pickup = pickups[station]
         highlight_pickup(canvas, x)
-    landed, flying, score = draw_calendar(layer, pickups, station, tick)
+    paint = skin.put_item if skin else draw_dessert
+    landed, flying, score = draw_calendar(layer, pickups, station, tick, paint)
     impact = None
     if tick >= 0:
         impact = next(
@@ -64,8 +67,11 @@ def draw_frame(index, frame, fixed, pickups, total, palette=PALETTE):
             None,
         )
     bounce = [2, 2, 1, -1, 0][impact] if impact is not None and impact < 5 else 0
-    canvas.cat(x - 36, 137, tick if tick >= 0 else index, tick >= 0)
-    canvas.cart(x, 0 if tick >= 0 else index, landed, bounce)
+    if skin:
+        skin.vehicle(canvas, x, index, tick >= 0, landed, bounce, impact)
+    else:
+        canvas.cat(x - 36, 137, tick if tick >= 0 else index, tick >= 0)
+        canvas.cart(x, 0 if tick >= 0 else index, landed, bounce)
     if impact is not None:
         canvas.heart(x - 30, 129 - impact // 2)
         for side in (-1, 1):
@@ -88,18 +94,37 @@ def draw_frame(index, frame, fixed, pickups, total, palette=PALETTE):
             count = sum(
                 drop.day.count for drop in pickup.drops if tick - drop.arrival == impact
             )
-            label(pic, x, 122 - impact, "+" + str(count), 23, "y", "mm")
+            if skin:
+                ImageDraw.Draw(pic).text(
+                    (x * 2, 244 - 2 * impact),
+                    f"+{count}",
+                    font=font(22),
+                    fill=palette["y"],
+                    anchor="mm",
+                    stroke_width=2,
+                    stroke_fill=palette["k"],
+                )
+            else:
+                label(pic, x, 122 - impact, "+" + str(count), 23, "y", "mm")
     for drop, age in flying:
         px, py = position(drop, pickup, age)
         size = 16 + round(22 * sin(pi * age / FLIGHT))
-        icon = outlined_icon(drop.day, size)
+        icon = skin.flying_icon(drop.day.level, size) if skin else outlined_icon(drop.day, size)
         pic.paste(icon, (px * 2 - icon.width // 2, py * 2 - icon.height // 2), icon)
     counter = f"{score}/{total}"
     label(pic, 461, 19, counter, min(19, 185 // len(counter)), "w", "rm")
     return pic, score
 
 
-def render(days: list[Day], output: Path, *, mode="auto", theme="strawberry") -> None:
+def render(
+    days: list[Day],
+    output: Path,
+    *,
+    mode="auto",
+    theme="strawberry",
+    skin_dir=None,
+    show_tools=False,
+) -> None:
     """Produce a looping GIF and a still without modifying existing files on render failure."""
     if not days:
         raise ValueError("A calendar needs dates, even if all contribution counts are zero")
@@ -109,9 +134,23 @@ def render(days: list[Day], output: Path, *, mode="auto", theme="strawberry") ->
     if compact:
         frames = timeline(pickups, compact=True)
     frame_delay_ms = 70 if compact else FRAME_MS
-    palette = THEMES[theme]
+    if skin_dir is not None and theme != "cart":
+        raise ValueError("Local PNG skins require the cart theme")
+    skin = CartSkin(skin_dir) if theme == "cart" else None
+    palette = COLORS if skin else THEMES[theme]
     total = sum(day.count for day in days)
-    fixed = background(days, palette)
+    fixed = skin.background(days) if skin else background(days, palette)
+    strip = tools_strip(palette) if show_tools else None
+
+    def compose(index):
+        image, score = draw_frame(index, frames[index], fixed, pickups, total, palette, skin)
+        if strip is None:
+            return image, score
+        result = Image.new("RGB", (image.width, image.height + strip.height))
+        result.paste(image)
+        result.paste(strip, (0, image.height))
+        return result, score
+
     poster_index = len(frames) // 2
     if pickups:
         poster_index = next(
@@ -119,16 +158,14 @@ def render(days: list[Day], output: Path, *, mode="auto", theme="strawberry") ->
             for i, (station, tick, _) in enumerate(frames)
             if station == len(pickups) - 1 and tick == pickups[-1].last_tick - 5
         )
-    poster, score = draw_frame(
-        poster_index, frames[poster_index], fixed, pickups, total, palette
-    )
+    poster, score = compose(poster_index)
     if score != total:
         raise ValueError("Route did not collect every contribution")
 
     def animation():
         for offset in range(len(frames)):
             index = (poster_index + offset) % len(frames)
-            yield draw_frame(index, frames[index], fixed, pickups, total, palette)[0]
+            yield compose(index)[0]
 
     output.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output) as directory:

@@ -1,5 +1,6 @@
 include README.zh-CN.md CONTRIBUTING.md SECURITY.md CHANGELOG.md
 include docs/PROVENANCE.md docs/RELEASING.md docs/demo.gif
+include docs/SKINS.md docs/cart.png docs/sample-skin/actor.png
 include tests/test_*.py
 include docs/AUTOMATION.md docs/AGENT_SETUP.md AGENTS.md tools/setup.py
 include .github/workflows/profile.yml
