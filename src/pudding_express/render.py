@@ -124,6 +124,7 @@ def render(
     theme="strawberry",
     skin_dir=None,
     show_tools=False,
+    card=None,
 ) -> None:
     """Produce a looping GIF and a still without modifying existing files on render failure."""
     if not days:
@@ -136,14 +137,26 @@ def render(
     frame_delay_ms = 70 if compact else FRAME_MS
     if skin_dir is not None and theme != "cart":
         raise ValueError("Local PNG skins require the cart theme")
-    skin = CartSkin(skin_dir) if theme == "cart" else None
-    palette = COLORS if skin else THEMES[theme]
     total = sum(day.count for day in days)
-    fixed = skin.background(days) if skin else background(days, palette)
-    strip = tools_strip(palette) if show_tools else None
+    if card is not None:
+        from .studio import Studio
+
+        studio = Studio(card, days, pickups, skin_dir)
+        colors = studio.colors
+        strip = studio.footer() if show_tools else None
+        paint = studio.draw
+    else:
+        skin = CartSkin(skin_dir) if theme == "cart" else None
+        palette = COLORS if skin else THEMES[theme]
+        colors = palette.values()
+        fixed = skin.background(days) if skin else background(days, palette)
+        strip = tools_strip(palette) if show_tools else None
+
+        def paint(index, frame):
+            return draw_frame(index, frame, fixed, pickups, total, palette, skin)
 
     def compose(index):
-        image, score = draw_frame(index, frames[index], fixed, pickups, total, palette, skin)
+        image, score = paint(index, frames[index])
         if strip is None:
             return image, score
         result = Image.new("RGB", (image.width, image.height + strip.height))
@@ -171,8 +184,6 @@ def render(
     with TemporaryDirectory(dir=output) as directory:
         staging = Path(directory)
         poster.save(staging / "pudding.png")
-        encode_gif(
-            staging / "pudding.gif", animation(), poster, palette.values(), frame_delay_ms
-        )
+        encode_gif(staging / "pudding.gif", animation(), poster, colors, frame_delay_ms)
         for name in ("pudding.png", "pudding.gif"):
             (staging / name).replace(output / name)

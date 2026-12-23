@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "actor": "rabbit",
+  "partner": "tabby",
+  "scene": "canteen",
+  "palette": "honey",
+  "vehicle": "wood",
+  "items": "supplies",
+  "title": "THE NIGHT SHIFT",
+  "caption": "Dinner is on the way!",
+  "label": "STOP",
+  "positions": {
+    "caption": [
+      16,
+      91
+    ]
+  },
+  "show_tools": false
+}

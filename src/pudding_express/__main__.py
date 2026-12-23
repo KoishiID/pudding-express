@@ -51,6 +51,8 @@ def main() -> int:
     args = parser.parse_args()
     try:
         config = settings(args.settings)
+        if "card" in config and args.theme:
+            parser.error("Studio cards already select their parts; omit --theme")
         theme = args.theme or config.get("theme", "strawberry")
         mode = args.mode or config.get("mode", "auto")
         show_tools = (
@@ -63,7 +65,13 @@ def main() -> int:
             args.output = args.catalog / name / variant(theme, mode, show_tools)
         days = demo_calendar() if args.demo else fetch_calendar(args.user)
         render(
-            days, args.output, mode=mode, theme=theme, show_tools=show_tools, skin_dir=args.skin
+            days,
+            args.output,
+            mode=mode,
+            theme=theme,
+            show_tools=show_tools,
+            skin_dir=args.skin,
+            card=config.get("card"),
         )
     except (ValueError, OSError, HTTPException) as error:
         print(f"pudding-express: {error}", file=sys.stderr)

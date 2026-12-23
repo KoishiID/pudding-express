@@ -18,7 +18,19 @@ def check_login(value):
 
 
 def settings(path: Path | None):
+    if path and path.stat().st_size > 1400000:
+        raise ValueError("Settings file exceeds 1.4 MB")
     values = {} if path is None else json.loads(path.read_text(encoding="utf-8-sig"))
+    if isinstance(values, dict) and "schema" in values:
+        from .studio import parse_card
+
+        parse_card(values)
+        return {
+            "theme": "cart",
+            "mode": values.get("mode", "auto"),
+            "show_tools": values.get("show_tools", False),
+            "card": values,
+        }
     if not isinstance(values, dict) or set(values) - {"theme", "mode", "show_tools"}:
         raise ValueError("Expected an object with theme, mode and show_tools only")
     if (
