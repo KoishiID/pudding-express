@@ -98,7 +98,6 @@ nav,
 .sub,
 .transport,
 .filter,
-.welcome,
 .toolbar,
 footer,
 .cardline,
@@ -111,7 +110,6 @@ footer,
   gap: 12px;
 }
 .bar,
-.welcome,
 .toolbar,
 .sub,
 footer,
@@ -122,7 +120,7 @@ footer,
   justify-content: space-between;
 }
 .bar {
-  min-height: 80px;
+  min-height: 70px;
 }
 .brand {
   font:
@@ -164,7 +162,6 @@ nav {
   width: 30px;
   padding: 4px;
 }
-.sectiontag,
 .tiny,
 #clock,
 #meter,
@@ -174,19 +171,6 @@ nav {
     monospace;
   letter-spacing: 1.4px;
 }
-.sectiontag {
-  color: #b44730;
-}
-.welcome {
-  padding: 44px 0 30px;
-  align-items: flex-end;
-}
-h1 {
-  font-size: clamp(30px, 3vw, 46px);
-  line-height: 1.22;
-  letter-spacing: -1.4px;
-  margin: 7px 0 10px;
-}
 p {
   margin: 0;
 }
@@ -195,9 +179,6 @@ p {
 footer,
 .meta {
   color: var(--sub);
-}
-.welcome p {
-  font-size: 16px;
 }
 .dark {
   background: var(--ink);
@@ -209,7 +190,7 @@ footer,
   color: white;
 }
 #new {
-  padding: 14px 21px;
+  padding: 9px 16px;
   white-space: nowrap;
   background: var(--pop);
   color: #281e2c;
@@ -221,7 +202,7 @@ footer,
   background: #ff956e;
 }
 .filter {
-  margin: 2px 0 20px;
+  margin: 26px 0 20px;
   flex-wrap: wrap;
 }
 #categories,
@@ -264,7 +245,7 @@ footer,
   align-items: center;
   justify-content: center;
   position: relative;
-  aspect-ratio: 2.15;
+  aspect-ratio: 480 / 210;
   cursor: pointer;
   width: 100%;
   padding: 0;
@@ -731,12 +712,6 @@ dialog a {
   .bar nav button {
     flex: 1;
   }
-  .welcome {
-    padding: 26px 0 16px;
-    align-items: flex-start;
-    gap: 15px;
-    flex-wrap: wrap;
-  }
   .toolbar {
     flex-wrap: wrap;
     padding: 12px 0;
@@ -819,9 +794,6 @@ dialog a {
   #search {
     width: 100%;
   }
-  .welcome p {
-    font-size: 14px;
-  }
   #new {
     padding: 11px 15px;
   }
@@ -872,5 +844,350 @@ dialog a {
   }
   #status {
     width: max-content;
+  }
+}
+.old-actors {
+  grid-column: 1/-1;
+  margin: 3px 0 5px;
+  color: var(--sub);
+}
+.old-actors > summary {
+  cursor: pointer;
+  font-size: 13px;
+  padding: 4px 0;
+  user-select: none;
+}
+.old-actors[open] > .rowlist {
+  margin-top: 8px;
+}
+#install {
+  white-space: nowrap;
+}
+#modal.course .modalhead {
+  position: sticky;
+  top: -23px;
+  padding: 8px 0;
+  background: var(--panel);
+  z-index: 1;
+}
+#dialogBody:has(.lesson-tabs) {
+  min-width: 0;
+}
+.lesson-rows,
+.lesson-step,
+.lesson-step .description,
+.dest,
+.repo-actions,
+.lesson-links {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#dialogBody textarea {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+#help {
+  border-color: #d8d1c5;
+  font-size: 14px;
+  padding: 6px 11px;
+  white-space: nowrap;
+  color: #703d32;
+  background: #fff7e3;
+}
+#lead {
+  font-size: 14px;
+  margin: 0 0 16px;
+  color: var(--sub);
+}
+.quick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.quick input {
+  min-width: 0;
+}
+.plain-link {
+  margin-left: auto;
+  background: none;
+  border-color: transparent !important;
+  color: var(--sub);
+  font-weight: 500;
+}
+.plain-link:hover,
+.explain {
+  color: #983f24;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.explain {
+  border: 0;
+  background: none;
+}
+.arttile {
+  background: var(--ink);
+}
+#modal.course {
+  width: min(814px, 95vw);
+  max-width: 95vw;
+  max-height: 90dvh;
+  padding: 22px 24px;
+}
+#modal.course .modalhead {
+  margin: 0 0 2px;
+}
+.lesson-tabs,
+.lesson-links,
+.repo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.lesson-tabs {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 13px;
+  gap: 4px;
+}
+.lesson-tabs button {
+  font-size: 14px;
+  border: 0;
+  padding: 8px 10px;
+}
+.lesson-tabs button.active {
+  background: var(--ink);
+  color: white;
+}
+.lesson-rows {
+  display: grid;
+  gap: 14px;
+}
+.lesson-step {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  align-items: center;
+  gap: 17px;
+}
+.lesson-step .description strong {
+  font-size: 16px;
+}
+.lesson-step .description p {
+  color: #4f5265;
+  font-size: 14px;
+  margin: 4px 0;
+  line-height: 1.62;
+  overflow-wrap: anywhere;
+}
+.diagram {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  min-height: 100px;
+  background: #f0ede6;
+  border: 1px solid #e2d9ca;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 8px 5px;
+}
+.diagram span,
+.diagram strong {
+  font:
+    600 13px/1.28 Consolas,
+    "Segoe UI",
+    "Microsoft YaHei",
+    sans-serif;
+}
+.diagram strong {
+  border-radius: 6px;
+  background: #203d40;
+  color: #fff6d5;
+  padding: 6px 10px;
+}
+.diagram.shot {
+  padding: 0;
+  min-height: 0;
+}
+.diagram img {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: auto;
+}
+.lesson-links {
+  padding: 2px 0;
+}
+.lesson-links a,
+.repo-actions a {
+  padding: 4px 5px;
+  font-size: 14px;
+}
+.lesson-links button,
+.repo-actions button {
+  padding: 9px 12px;
+  font-size: 14px;
+}
+.dest {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  background: #ebf1e7;
+  padding: 15px;
+  border-radius: 10px;
+}
+.dest label {
+  flex: 1 1 200px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.dest input {
+  width: 100%;
+  display: block;
+  margin-top: 4px;
+  font:
+    15px Consolas,
+    monospace;
+  padding: 9px;
+}
+.repo-actions {
+  width: 100%;
+}
+.repo-actions textarea {
+  margin: 0;
+}
+.caution {
+  padding: 9px 13px;
+  background: #ffe6d1;
+  color: #733c2b;
+  border-radius: 8px;
+  font-size: 13px;
+}
+@media (max-width: 850px) {
+  .filter {
+    margin: 14px 0;
+  }
+  .quick {
+    width: 100%;
+  }
+  .quick input {
+    flex: 1;
+  }
+  #help {
+    padding: 5px 7px;
+    font-size: 13px;
+  }
+  #install {
+    white-space: nowrap;
+  }
+  .actions button {
+    font-size: 13px;
+  }
+  .actions #install {
+    flex: 1.65;
+  }
+  .lesson-step {
+    grid-template-columns: 148px minmax(0, 1fr);
+  }
+  .lesson-tabs button {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .lesson-step .description p {
+    font-size: 13px;
+  }
+  .diagram span,
+  .diagram strong {
+    font-size: 11px;
+  }
+  .diagram strong {
+    padding: 5px;
+  }
+}
+@media (max-width: 590px) {
+  .bar {
+    gap: 3px;
+  }
+  .brand {
+    font-size: 17px;
+    gap: 2px;
+  }
+  .right {
+    gap: 4px;
+  }
+  .right select {
+    padding: 5px 3px;
+    font-size: 13px;
+  }
+  .bar nav button {
+    font-size: 14px;
+  }
+  #help {
+    font-size: 12px;
+  }
+  #new {
+    padding: 10px 13px;
+  }
+  #modal.course {
+    padding: 13px;
+  }
+  .lesson-step {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .diagram {
+    min-height: 68px;
+    max-width: 100%;
+  }
+  .diagram img {
+    max-width: 300px;
+  }
+  .lesson-step .description {
+    grid-row: 1;
+  }
+  .lesson-step .description strong {
+    font-size: 15px;
+  }
+  .lesson-rows {
+    gap: 18px;
+  }
+  .lesson-tabs {
+    gap: 2px;
+  }
+  .lesson-tabs button {
+    padding: 7px 5px;
+  }
+  .diagram span,
+  .diagram strong {
+    font-size: 13px;
+  }
+  .lesson-links button,
+  .repo-actions button {
+    font-size: 13px;
+  }
+  .cardbottom button {
+    padding: 6px 9px;
+  }
+  .cardbottom .chips span {
+    width: 14px;
+    height: 14px;
+  }
+  .quick #search {
+    width: unset;
+  }
+  .actions {
+    flex-wrap: wrap;
   }
 }

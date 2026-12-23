@@ -207,32 +207,67 @@ window.Paint = (() => {
     }
   }
   function thumbnail(canvas, c) {
-    const base = document.createElement("canvas");
-    draw(base, c, 179, true);
+    // Use a landscape crop as a cover. Full calendars are available in Studio.
     canvas.width = 480;
-    canvas.height = 224;
+    canvas.height = 210;
     const g = canvas.getContext("2d");
     g.imageSmoothingEnabled = false;
-    g.fillStyle = colors(c)[0];
-    g.fillRect(0, 0, 480, 224);
-    g.drawImage(base, 0, 0, 480, 180);
-    g.fillStyle = colors(c)[1];
-    g.fillRect(0, 181, 480, 1);
-    const fg = colors(c)[2];
-    g.fillStyle = fg;
-    g.font = "bold 12px monospace";
-    g.fillText("×", 69, 207);
-    const im = sprite(c, "actor");
-    g.drawImage(im, 0, 0, 32, 28, 12, 184, 42, 37);
-    g.drawImage(sprite(c, "vehicle"), 89, 192, 44, 22);
-    for (let i = 0; i < 4; i++)
-      g.drawImage(item(c, i + 1), 164 + i * 29, 192, 20, 20);
-    colors(c).forEach((col, i) => {
-      g.fillStyle = col;
-      g.fillRect(342 + i * 20, 194, 16, 16);
-      g.strokeStyle = fg;
-      g.strokeRect(342.5 + i * 20, 194.5, 15, 15);
-    });
+    const [base, , fg, accent, hot] = colors(c);
+    g.fillStyle = base;
+    g.fillRect(0, 0, 480, 210);
+    const scene = sprite(c, "scene"),
+      center = { shrine: 316, bakery: 237, coast: 317, canteen: 285 }[c.scene];
+    g.drawImage(
+      scene,
+      Math.max(0, Math.min(288, center - 96)),
+      0,
+      192,
+      82,
+      0,
+      5,
+      480,
+      205,
+    );
+    const pair = c.partner !== "none" || c.assets?.partner;
+    const vx = pair ? 339 : 303;
+    const shadow = (x, w) => {
+      g.fillStyle = "#0c18284d";
+      g.fillRect(x - w, 158, 2 * w, 6);
+    };
+    const drawActor = (key, x) => {
+      shadow(x + 4, 47);
+      g.drawImage(sprite(c, key), 0, 0, 32, 28, x - 64, 52, 128, 112);
+    };
+    if (pair) drawActor("partner", vx - 208);
+    g.fillStyle = hot;
+    g.fillRect(vx - 88, 124, 54, 7);
+    drawActor("actor", vx - 112);
+    shadow(vx, 60);
+    for (const [i, dx, dy] of [
+      [1, -21, 75],
+      [2, 20, 80],
+      [3, -34, 100],
+      [4, 10, 102],
+    ])
+      g.drawImage(item(c, i), vx + dx - 20, dy - 22, 44, 44);
+    g.drawImage(sprite(c, "vehicle"), vx - 64, 101, 128, 64);
+    for (const [x, y] of [
+      [vx + 65, 69],
+      [vx - 65, 59],
+      [vx + 81, 101],
+    ]) {
+      g.fillStyle = accent;
+      g.fillRect(x - 2, y - 6, 4, 12);
+      g.fillRect(x - 6, y - 2, 12, 4);
+      g.fillStyle = fg;
+      g.fillRect(x - 2, y - 2, 4, 4);
+    }
+    g.fillStyle = base;
+    g.fillRect(0, 0, 480, 8);
+    for (let x = 0; x < 480; x += 24) {
+      g.fillStyle = x % 48 ? hot : accent;
+      g.fillRect(x, 0, 24, 5);
+    }
   }
   return { load, ready, draw, thumbnail, colors, sprite, item };
 })();

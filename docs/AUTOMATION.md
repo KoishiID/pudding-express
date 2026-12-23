@@ -2,9 +2,11 @@
 
 Prefer an agent? See [one-sentence setup](AGENT_SETUP.md). The workflow itself never edits another repository. Only the separate local setup helper can edit an authorized profile.
 
+[配图步骤：下载配置、上传到正确目录、开通 Pages](QUICKSTART.md)
+
 ## First run / 首次生成
 
-Use a public copy of this repository, **not** a copy of the workflow file by itself. The workflow installs the Python package from that checkout. GitHub may disable Actions in forks; inspect the code before enabling it. Organization policies, billing limits or branch restrictions can prevent publication. This is a candidate workflow, tested with a local Git remote, not yet run on hosted CI.
+Use a public copy with the Studio workflow on its default branch (preview: feat/cart-embed), **not** a copy of the workflow file by itself. The workflow installs the Python package from that checkout. GitHub may disable Actions in forks; inspect the code before enabling it. Organization policies, billing limits or branch restrictions can prevent publication. This is a candidate workflow, tested with a local Git remote, not yet run on hosted CI.
 
 在完整项目的公开副本中，进入 Actions → **Make my dessert calendar** → **Run workflow**，选择默认分支。运行完成后查看 Summary，复制自动生成的 HTML 到你的个人主页。手动运行也会写入副本的 output 分支。复制动作由你决定，工作流不会更改其他仓库。
 

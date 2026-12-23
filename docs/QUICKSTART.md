@@ -1,0 +1,80 @@
+# 布丁特快 · 图文上手
+
+[套用一张卡](#pick)　·　[下载和导入](#file)　·　[个人日历](#personal)　·　[共享广场](#host)　·　[下次怎么换](#again)　·　[常见问题](#faq)
+
+**想先看效果？** 下载包含 Studio 的源码，解压后双击 [docs/index.html](index.html)。在 GitHub 的文件浏览页点 HTML 只会看到源码。也可以使用已经开通的共享站点。试用版代码在 [feat/cart-embed](https://github.com/KoishiID/pudding-express/tree/feat/cart-embed)，不是旧版默认分支。
+
+<a id="pick"></a>
+## 1. 套用一张卡
+
+![点击卡片右下角的套用](guide/cards.png)
+
+点卡片或右下角的 **套用**。画布立即播放。切换角色、搭档、背景与颜色。选中图层后拖动。不想覆盖原来的作品？修改顶部名称再保存。
+
+![换装选项和其他角色](guide/parts.png)
+
+**保存**只存在本机这个浏览器。**分享**可交给朋友。**导出**用于下载。**用到 GitHub**打开生成仓库引导，不会代替你提交文件。
+
+![保存、分享、导出和用到 GitHub 按钮](guide/save.png)
+
+<a id="file"></a>
+## 2. 下载的 JSON 放哪里？
+
+![在导出对话框内选择下载配置 JSON](guide/download.png)
+
+| 你要做什么 | 选择 | 下一步 |
+|---|---|---|
+| 换设备、分享、换成自己的贡献 | 下载配置 JSON | 保存为 `pudding.json`，里面是搭配、文字和内嵌图片，不是播放文件 |
+| 现在发给朋友看 | 下载演示 GIF | GIF 会循环，不会联网更新；示例是合成日历 |
+| 需要截图 | 当前帧 PNG | 只保存当前画面 |
+
+下次点广场顶部的 **导入配置**，选择刚下载的文件。不需要用文本编辑器打开。导入后另存可避免替换已有作品。
+
+![广场顶部的导入配置按钮](guide/import.png)
+
+<a id="personal"></a>
+## 3. 用自己的日历，每天自动刷新
+
+**先准备独立的生成副本，别拿个人主页仓库做试验。** 新建 [Fork](https://github.com/KoishiID/pudding-express/fork) 时如果上游 main 还没有 Studio，取消“只复制默认分支”，在自己的新副本中把包含 Studio 的分支（试用期是 feat/cart-embed）设为默认分支。已有副本请先备份并审阅更新，不要替换无关文件。工作流必须在该副本默认分支包含读取 pudding.json 的步骤。先检查工作流，再按需在副本启用 Actions。
+
+~~~text
+你的账号/pudding-express     ← 独立生成仓库的默认分支
+├─ .github/workflows/profile.yml
+├─ docs/index.html          ← 广场入口
+├─ README.md
+└─ pudding.json             ← 上传到这里（不是 docs，也不是 output）
+~~~
+
+1. 工作台点 **用到 GitHub**。输入生成仓库，如 octocat/pudding-express；把默认分支改成实际分支。可以选“记住仓库”，只存在当前浏览器。工具生成跳转链接，不验证仓库是否存在。
+2. 首次下载配置。若浏览器重名成 pudding (1).json，请改回 pudding.json。点 **打开上传页**，或在 GitHub 仓库 Code → Add file → Upload files。先看差异，确认无敏感文字、密钥或无权分享的图片，点 Commit changes。公开仓库中的内嵌图片也会公开。
+3. 打开 **Actions → Make my dessert calendar → Run workflow**，选择默认分支。等成功后点该次运行的 Summary，复制图片 HTML，放到个人主页 README 或博客。工作流只写自己的 output 分支，不会擅自改你的主页。
+4. 想自动更新：在生成副本 Settings → Secrets and variables → Actions → Variables → New repository variable 添加 **PUDDING_ENABLED** = **true**。启用后每天计划更新，默认分支根目录提交配方变更也会触发。调度可能延迟。删除变量后改回手动。只有内容变化才产生新的图片提交。
+
+<a id="host"></a>
+## 4. 给大家开一个网站（站长才需要）
+
+用一个公开项目仓库即可，不用购买服务器。已有网站先确认不要覆盖别的发布源。仓库管理员在 GitHub 上完成以下设置：
+
+~~~text
+Settings → Pages → Build and deployment
+  Source: Deploy from a branch
+  Branch: 包含 docs/index.html 的分支    Folder: /docs
+  Save → 等待 Pages 部署成功 → Visit site
+~~~
+
+用 **Visit site** 给出的地址，不要猜域名。访客共用一个静态编辑器，作品草稿保存在各自浏览器中。网站没有登录用户的权限，也不需要粘贴令牌。要通过一次授权实现以后直接写个人仓库，需要额外的 GitHub App 与受保护的授权服务，本版没有部署它。
+
+<a id="again"></a>
+## 5. 下次换皮肤，不用再下载文件
+
+有配置后：**套用 → 用到 GitHub → 复制整份配置 → 编辑现有配置**。在 GitHub 编辑器全选、粘贴、确认提交。只复制配置文本，不复制账号密钥。开启了自动刷新就等新图；没开就手动 Run workflow。想撤回，恢复前一份配置再运行。只要生成副本和 output 地址没变，主页和博客的图片链接就不需要改。
+
+<a id="faq"></a>
+## 常见卡点
+
+- **教程里的按钮找不到？** 工作台右上角有图文教程；导出菜单也有“下载后怎么用？”。手机上可滚动查看步骤。
+- **为什么看不到个人皮肤？** 官方版只包含项目有权分发的素材。个人角色可从 JSON 导入，或用“素材”上传 PNG。旧预设在“更多搭配”中。没有上传授权时请只在本地使用。
+- **换了配方怎么没变？** 确认生成副本的默认分支和工作流版本，检查最近一次运行、output 图片和主页实际引用的仓库，再排除缓存。不要把生成副本和个人同名仓库混用。
+- **只有自己能看，怎么给朋友？** 直接发 JSON；或在 HTTPS 页面生成纯预设配方链接。收藏不等于发布。看[投稿规则](../gallery/README.md)。
+
+[GitHub 官方：Pages 发布源](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) · [手动运行条件](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) · [自动化详情](AUTOMATION.md) · [博客嵌入](EMBED.md) · [角色素材尺寸](SKINS.md)

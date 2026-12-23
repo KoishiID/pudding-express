@@ -18,7 +18,7 @@
       db = stored;
   } catch {}
   let lang = ["zh", "en", "ja"].includes(db.lang) ? db.lang : "zh",
-    card = clone(gallery[2].card),
+    card = clone(gallery[0].card),
     tab = "gallery",
     category = "all",
     panel = "skin",
@@ -101,6 +101,7 @@
   }
   function modal(title) {
     $("dialogTitle").textContent = title;
+    $("modal").classList.remove("course");
     const el = $("dialogBody");
     el.replaceChildren();
     if (!$("modal").open) $("modal").showModal();
@@ -176,7 +177,7 @@
         }
       }),
     );
-    guide(b);
+    b.append(button(t("howto"), () => tutorial("json"), "explain"));
   }
   function showShare() {
     const b = modal(t("share"));
@@ -320,8 +321,9 @@
     const own = tab === "library",
       grid = $("grid");
     grid.replaceChildren();
-    $("heading").textContent = t(own ? "library" : "heading");
-    $("lead").textContent = t(own ? "collection" : "lead");
+    $("heading").textContent = t(own ? "library" : "gallery");
+    $("lead").hidden = !own;
+    $("lead").textContent = own ? t("collection") : "";
     $("categories").replaceChildren();
     const cats = own
       ? ["all", "mine", "actor", "scene", "palette", "vehicle", "items"]
@@ -329,12 +331,13 @@
           "all",
           "solo",
           "duo",
+          "legacy",
           ...(gallery.some((e) => e.community) ? ["community"] : []),
         ];
     for (const k of cats)
       $("categories").append(
         button(
-          t(k),
+          !own && k === "all" ? t("picked") : t(k),
           () => {
             category = k;
             browse();
@@ -364,6 +367,13 @@
       ]
         .join(" ")
         .toLowerCase();
+      const legacy = ["tide", "ember", "orbit"].includes(entry.id);
+      if (
+        !own &&
+        ((category === "legacy" && !legacy) ||
+          (legacy && !q && category !== "legacy"))
+      )
+        continue;
       if (!hay.includes(q) || (category === "community" && !entry.community))
         continue;
       if (
@@ -413,6 +423,7 @@
       const foot = create("div", "cardbottom");
       foot.append(
         chips(Paint.colors(c)),
+        button(t("help"), () => tutorial("start", c), "plain-link"),
         button(t("use"), () => apply(c), "dark"),
       );
       a.append(preview, titlebar, foot);
@@ -624,17 +635,47 @@
   }
   function row(k) {
     const wrapper = create("div", "rowlist " + k);
-    if (customPart(k)) wrapper.append(localTile(k, customPart(k), true));
-    for (const val of options[k])
-      wrapper.append(
-        partTile(k, val, () => {
-          change(() => choose(k, val), true);
-          if (k in M.anchors) {
-            $("layer").value = k;
-            coords();
-          }
-        }),
-      );
+    const localActors = k === "actor" || k === "partner" ? personal : [];
+    if (
+      customPart(k) &&
+      !localActors.some((a) => a.card.assets.actor === customPart(k))
+    )
+      wrapper.append(localTile(k, customPart(k), true));
+    for (const entry of localActors) {
+      const url = entry.card.assets.actor;
+      const el = localTile(k, url, true);
+      el.classList.toggle("chosen", customPart(k) === url);
+      const btn = el.querySelector("button");
+      btn.querySelector("span").textContent = tr(entry.names).split(" · ")[0];
+      btn.dataset.skin = entry.id;
+      btn.onclick = () =>
+        change(() => {
+          card.assets[k] = url;
+          if (k === "partner" && card.partner === "none")
+            card.partner = "tabby";
+          card.author = "";
+          card.license = "Private preview only";
+        }, true);
+      wrapper.append(el);
+    }
+    const older = create("details", "old-actors");
+    const archive = create("div", "rowlist");
+    older.append(create("summary", "", t("alt")), archive);
+    for (const val of options[k]) {
+      const lessUsed =
+        (k === "actor" || k === "partner") &&
+        !["pudding", "none"].includes(val);
+      const tile = partTile(k, val, () => {
+        change(() => choose(k, val), true);
+        if (k in M.anchors) {
+          $("layer").value = k;
+          coords();
+        }
+      });
+      if (lessUsed && !tile.classList.contains("chosen")) archive.append(tile);
+      else wrapper.append(tile);
+    }
+    if (archive.children.length) wrapper.append(older);
     return wrapper;
   }
   function selectValues(sel, values, chosen) {
@@ -920,18 +961,34 @@
       });
     if (persist()) status(t("saved"));
   };
-  $("help").onclick = () => {
-    let b = modal("Pudding Express");
-    b.append(
-      create("p", "", t("notice")),
-      create("p", "hint", t("how")),
-      button(t("import"), () => {
+  function tutorial(topic, selected = null) {
+    window.openGuide({
+      topic,
+      lang,
+      t,
+      tr,
+      modal,
+      create,
+      button,
+      guide,
+      exportJson,
+      copyText,
+      snapshot: () => clone(selected || card),
+      inEditor: tab === "edit",
+      intoStudio: () => {
+        $("modal").close();
+        if (selected) apply(selected);
+        else switchTo("edit");
+      },
+      importFile: () => {
         $("modal").close();
         $("import").click();
-      }),
-    );
-    guide(b);
-  };
+      },
+      exportMenu: showExport,
+    });
+  }
+  $("help").onclick = () => tutorial("start");
+  $("install").onclick = () => tutorial("github");
   $("share").onclick = showShare;
   $("export").onclick = showExport;
   $("close").onclick = () => $("modal").close();
@@ -981,8 +1038,18 @@
       status(t("bad"));
     }
   };
+  const personal = [];
   async function init() {
     await Paint.ready();
+    const extra = [];
+    for (const entry of window.LOCAL_CARDS || []) {
+      const c = await validate(entry.card);
+      if (!c.assets.actor) continue;
+      const tile = { id: entry.id, names: entry.names, card: c };
+      extra.push(tile);
+      if (!c.assets.partner) personal.push(tile);
+    }
+    gallery.splice(1, 0, ...extra);
     for (const entry of window.COMMUNITY || []) {
       if (!/^community-[a-z0-9-]+$/.test(entry.id)) continue;
       gallery.push({

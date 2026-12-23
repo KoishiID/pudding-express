@@ -30,8 +30,7 @@
             <option value="zh">中文</option>
             <option value="en">EN</option>
             <option value="ja">日本語</option></select
-          ><button class="icon" id="help" title="Help" aria-label="Help">
-            ?</button
+          ><button id="help" data-msg="help"></button
           ><a
             href="https://github.com/KoishiID/pudding-express"
             target="_blank"
@@ -43,18 +42,20 @@
     </header>
     <main>
       <section id="browse">
-        <div class="welcome">
-          <div>
-            <span class="sectiontag">PUDDING / MARKET</span>
-            <h1 id="heading"></h1>
-            <p id="lead"></p>
-          </div>
-          <button id="new" class="dark" data-msg="new"></button>
-        </div>
+        <h1 class="sr" id="heading"></h1>
         <div class="filter">
           <div id="categories"></div>
-          <input id="search" type="search" maxlength="60" aria-label="Search" />
+          <div class="quick">
+            <input
+              id="search"
+              type="search"
+              maxlength="60"
+              aria-label="Search"
+            />
+            <button id="new" class="dark" data-msg="new"></button>
+          </div>
         </div>
+        <p id="lead" hidden></p>
         <div id="grid"></div>
       </section>
       <section id="editor" hidden>
@@ -65,7 +66,8 @@
             <button id="undo" title="Undo" aria-label="Undo">↶</button
             ><button id="save" data-msg="save"></button
             ><button id="share" data-msg="share"></button
-            ><button class="dark" id="export" data-msg="export"></button>
+            ><button id="export" data-msg="export"></button>
+            <button class="dark" id="install" data-msg="install"></button>
           </div>
         </div>
         <div class="workspace">
@@ -148,6 +150,7 @@
     <script src="studio/community.js"></script>
     <script src="studio/paint.js"></script>
     <script src="studio/encode.js"></script>
+    <script src="studio/guide.js"></script>
     <script src="studio/app.js"></script>
   </body>
 </html>
