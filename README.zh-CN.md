@@ -8,6 +8,8 @@
 
 ## 广场与工作台
 
+[创意工坊：投稿、拆件和博客](docs/QUICKSTART.md#workshop) · [收录与素材授权](gallery/README.md)
+
 **[图文教程：从套用到自动更新](docs/QUICKSTART.md)** · [安装与换肤、可选授权](docs/CONNECT.md) · [下载的 JSON 放哪里？](docs/QUICKSTART.md#file) · [自己开网站](docs/QUICKSTART.md#host)
 
 下载这个分支后用浏览器打开 [工作台](docs/index.html)，选择「安装与换肤」。站长也可以通过 [Publish Studio](.github/workflows/pages.yml) 在 Pages 托管共享站点，默认只构建、不部署。选一张卡、收藏部件、拖动排版；下载 pudding.json 放入生成副本根目录，再运行一次工作流。网页预览为合成数据，自动更新使用自己的公开日历。[说说、机器人与分发](docs/DELIVERY.md) · [完整操作](docs/STUDIO.md) · [向 AI 许愿](skills/pudding-wish/SKILL.md)

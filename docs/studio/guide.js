@@ -23,8 +23,9 @@ window.openGuide = function ({
     "https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site";
   const names = {
     start: "套用与换装|Remix|着せ替え",
+    workshop: "投稿与拆件|Workshop|投稿",
     json: "配置 JSON|JSON|設定 JSON",
-    github: "用到 GitHub|GitHub|GitHub",
+    github: "应用到 GitHub|GitHub|GitHub",
     pages: "开设网站|Host Studio|サイト公開",
     blog: "博客嵌入|Blog|ブログ",
   };
@@ -43,6 +44,23 @@ window.openGuide = function ({
       [
         "保存到本机，或带到别处|Keep a copy|設定を保存",
         "「保存」只存到当前浏览器。要换设备或用自己的日历，请下载配置。|Save is local. Download JSON for another device or your own calendar.|保存先はこのブラウザ。別の端末では JSON を使います。",
+        "save",
+      ],
+    ],
+    workshop: [
+      [
+        "先看作品，再拿一件|Open a work and reuse one part|作品からパーツを選ぶ",
+        "点封面查看署名和许可。点主角、背景或文案，只替换对应的一件。|Check the credit and license, then click a part to apply it to your draft.|作者とライセンスを確認し、使う部品だけを選択。",
+        "mix",
+      ],
+      [
+        "给自己的作品署名|Credit your work|作者情報を入力",
+        "在工作台点投稿。选择整套或主打部件，说明来源和许可。整个预览配方都会随稿件提交。|Choose a type and include credits. The whole preview recipe is included.|種類、作者と出典を選択。プレビュー全体も含まれます。",
+        "submission",
+      ],
+      [
+        "提交后等审核|Send it for review|審査に提出",
+        "在线模式可登录并预览投稿；手动模式请将下载的投稿包附到 GitHub Issue。保存、下载都不会自动发布。|Sign in on a connected site or attach your submission to a public GitHub issue. Saving does not publish.|接続時は認証、手動なら公開 Issue に添付。保存だけでは投稿されません。",
         "save",
       ],
     ],
@@ -118,9 +136,11 @@ window.openGuide = function ({
   const labels = {
     cards: ["♡  Pudding Express", "→ " + t("use")],
     parts: [t("actor"), "＋ " + t("partner")],
-    save: [t("save"), "↗ " + t("export")],
+    save: [t("save"), t("export")],
     download: [t("export"), "↓ pudding.json"],
     import: ["↑ " + t("import"), "pudding.json"],
+    mix: [t("details"), t("actor")],
+    submission: [t("author"), t("submit")],
     branch: ["Code  /  .github", "workflows/profile.yml"],
     repo: ["README.md", "＋ pudding.json"],
     actions: ["Actions", "▶ Run workflow"],
@@ -137,7 +157,7 @@ window.openGuide = function ({
     branch = localStorage.getItem("pudding-branch") || "main";
   } catch {}
   function link(text, href) {
-    let a = create("a", "", text + " ↗");
+    let a = create("a", "", text);
     a.href = href;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -322,6 +342,8 @@ window.openGuide = function ({
         content = create("div", "description");
       const screenshot = [
         "cards",
+        "mix",
+        "submission",
         "parts",
         "save",
         "download",
@@ -357,6 +379,11 @@ window.openGuide = function ({
         button(t("install"), () => show("github")),
       );
     }
+    if (key === "workshop")
+      actions.append(
+        button(t("edit"), intoStudio, "dark"),
+        link(t("rules"), source + "/blob/feat/cart-embed/gallery/README.md"),
+      );
     if (key === "json") {
       actions.append(
         inEditor
@@ -406,6 +433,7 @@ window.openGuide = function ({
         source +
           "/blob/feat/cart-embed/docs/QUICKSTART.md#" +
           {
+            workshop: "workshop",
             json: "file",
             github: "personal",
             pages: "host",

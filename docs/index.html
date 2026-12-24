@@ -9,7 +9,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; base-uri 'none'; form-action 'none'"
     />
-    <title>Pudding Express · Studio</title>
+    <title>Pudding Express · 创意工坊</title>
     <link rel="icon" href="data:," />
     <link rel="stylesheet" href="studio/style.css" />
   </head>
@@ -36,12 +36,21 @@
             href="https://github.com/KoishiID/pudding-express"
             target="_blank"
             rel="noopener noreferrer"
-            >GitHub ↗</a
+            >GitHub</a
           >
         </div>
       </div>
     </header>
     <main>
+      <div id="port" class="port">
+        <div class="port-copy">
+          <h1 id="portTitle"></h1>
+          <div class="port-actions">
+            <button id="contribute" data-msg="submit"></button
+            ><button id="instructions" data-msg="rules"></button>
+          </div>
+        </div>
+      </div>
       <section id="browse">
         <h1 class="sr" id="heading"></h1>
         <div class="filter">
@@ -58,6 +67,9 @@
         </div>
         <p id="lead" hidden></p>
         <div id="grid"></div>
+        <div id="moreWrap" hidden>
+          <button id="loadMore" data-msg="more"></button>
+        </div>
       </section>
       <section id="editor" hidden>
         <div class="toolbar">
@@ -67,6 +79,7 @@
             <button id="undo" title="Undo" aria-label="Undo">↶</button
             ><button id="save" data-msg="save"></button
             ><button id="share" data-msg="share"></button
+            ><button id="sendWork" data-msg="submit"></button
             ><button id="export" data-msg="export"></button>
             <button class="dark" id="install" data-msg="install"></button>
           </div>
@@ -124,12 +137,15 @@
         </div>
       </section>
       <footer>
-        <span data-msg="local"></span
-        ><a
+        <div class="disclaimer">
+          <strong data-msg="disclaimer"></strong><span data-msg="terms"></span
+          ><button id="report" data-msg="report"></button>
+        </div>
+        <a
           href="https://github.com/KoishiID/pudding-express/tree/feat/cart-embed"
           target="_blank"
           rel="noopener"
-          >KoishiID / pudding-express ↗</a
+          >KoishiID / pudding-express</a
         >
       </footer>
     </main>
@@ -153,6 +169,7 @@
     <script src="studio/encode.js"></script>
     <script src="studio/guide.js"></script>
     <script src="studio/install.js"></script>
+    <script src="studio/workshop.js"></script>
     <script src="studio/app.js"></script>
   </body>
 </html>

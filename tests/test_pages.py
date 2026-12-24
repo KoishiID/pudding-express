@@ -11,7 +11,10 @@ class SiteTests(unittest.TestCase):
             dst = Path(temp) / "site"
             build(dst)
             files = [x.relative_to(dst).as_posix() for x in dst.rglob("*") if x.is_file()]
-            self.assertEqual(len(files), 16)
+            self.assertEqual(len(files), 20)
+            self.assertIn("guide/submission.png", files)
+            self.assertIn("studio/workshop.js", files)
+            self.assertIn("studio/promenade.png", files)
             self.assertIn("studio/install.js", files)
             self.assertIn("guide/cards.png", files)
             self.assertFalse(
@@ -21,9 +24,10 @@ class SiteTests(unittest.TestCase):
             self.assertIn("form-action 'none'", html)
             self.assertNotIn('name="pudding-connect"', html)
             connected = Path(temp) / "connected"
-            build(connected, "https://connect.example.org")
+            build(connected, "https://connect.example.org", submissions=True)
             html = (connected / "index.html").read_text(encoding="utf8")
             self.assertIn("form-action https://connect.example.org", html)
+            self.assertIn('name="pudding-submissions" content="enabled"', html)
             self.assertIn('name="referrer" content="strict-origin"', html)
             self.assertIn('name="pudding-connect" content="https://connect.example.org"', html)
 

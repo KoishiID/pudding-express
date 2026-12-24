@@ -101,7 +101,14 @@
   }
   function modal(title) {
     $("dialogTitle").textContent = title;
-    $("modal").classList.remove("course", "installer");
+    $("modal").classList.remove(
+      "course",
+      "installer",
+      "work-pop",
+      "posting",
+      "embed-pop",
+    );
+    $("modal").scrollTop = 0;
     const el = $("dialogBody");
     el.replaceChildren();
     if (!$("modal").open) $("modal").showModal();
@@ -181,6 +188,10 @@
   }
   function showShare() {
     const b = modal(t("share"));
+    b.append(
+      button(t("submitWork"), () => workshop.submit(), "dark"),
+      button(t("embed"), () => workshop.embed(card)),
+    );
     b.append(create("p", "hint", t("privacy")));
     const url = new URL(location.href);
     url.hash = "card=" + encodeURIComponent(JSON.stringify(card));
@@ -300,6 +311,8 @@
   }
   function apply(c) {
     card = clone(c);
+    const original = gallery.find((e) => e.community && e.card === c);
+    db.credits = original ? [original.id] : [];
     undo = [];
     panel = "skin";
     step = 175;
@@ -321,25 +334,40 @@
     const own = tab === "library",
       grid = $("grid");
     grid.replaceChildren();
-    $("heading").textContent = t(own ? "library" : "gallery");
+    $("heading").textContent = t(own ? "library" : "market");
     $("lead").hidden = !own;
     $("lead").textContent = own ? t("collection") : "";
     $("categories").replaceChildren();
     const cats = own
-      ? ["all", "mine", "actor", "scene", "palette", "vehicle", "items"]
+      ? [
+          "all",
+          "mine",
+          "actor",
+          "scene",
+          "palette",
+          "words",
+          "vehicle",
+          "items",
+        ]
       : [
           "all",
-          "solo",
-          "duo",
-          "legacy",
-          ...(gallery.some((e) => e.community) ? ["community"] : []),
+          "community",
+          "card",
+          "actor",
+          "scene",
+          "palette",
+          "words",
+          "vehicle",
+          "items",
+          "preset",
         ];
     for (const k of cats)
       $("categories").append(
         button(
-          !own && k === "all" ? t("picked") : t(k),
+          t(k),
           () => {
             category = k;
+            limit = 12;
             browse();
           },
           category === k ? "active" : "",
@@ -354,6 +382,31 @@
       : gallery;
     if (own && category === "mine") set = db.cards;
     if (own && !["all", "mine"].includes(category)) set = [];
+    let shown = 0;
+    if (!own)
+      set = [...gallery].sort(
+        (a, b) => Number(!!b.community) - Number(!!a.community),
+      );
+    const types = (entry) => entry.kind || "card";
+    const partMode =
+      !own &&
+      ["actor", "scene", "palette", "words", "vehicle", "items"].includes(
+        category,
+      );
+    const seenParts = new Set();
+    if (partMode)
+      set.sort(
+        (a, b) =>
+          Number(!!b.community) - Number(!!a.community) ||
+          Number(b.kind === category) - Number(a.kind === category),
+      );
+    const matchKind = (entry, k) => {
+      if (k === "all") return true;
+      if (k === "community") return entry.community;
+      if (k === "preset") return !entry.community && !entry.private;
+      if (k === "card") return types(entry) === "card";
+      return types(entry) === k || types(entry) === "card";
+    };
     for (const entry of set) {
       const c = entry.card;
       const title = entry.names ? tr(entry.names) : c.name;
@@ -363,37 +416,67 @@
         c.author,
         c.name,
         entry.names,
+        entry.description,
+        entry.source,
+        ...(entry.tags || []),
+        t(types(entry)),
         ...Object.keys(options).flatMap((k) => [c[k], t(c[k])]),
       ]
         .join(" ")
         .toLowerCase();
-      const legacy = ["tide", "ember", "orbit"].includes(entry.id);
-      if (
-        !own &&
-        ((category === "legacy" && !legacy) ||
-          (legacy && !q && category !== "legacy"))
-      )
-        continue;
-      if (!hay.includes(q) || (category === "community" && !entry.community))
-        continue;
-      if (
-        (category === "solo" && c.partner !== "none") ||
-        (category === "duo" && c.partner === "none")
-      )
-        continue;
+      if (!hay.includes(q) || (!own && !matchKind(entry, category))) continue;
+      const kind = partMode ? category : types(entry);
+      if (partMode) {
+        const signature = workshop.partKey(c, kind);
+        if (seenParts.has(signature) && !entry.community) continue;
+        seenParts.add(signature);
+      }
+      if (!own && ++shown > limit) continue;
       const a = create("article", "card"),
-        preview = button("", () => apply(c), "arttile");
+        preview = button("", () => workshop.details(entry), "arttile");
+      a.dataset.work = entry.id;
+      const source = entry.community
+        ? t("community")
+        : entry.private
+          ? t("localSkin")
+          : entry.local
+            ? t("daily")
+            : t("official");
+      preview.append(create("span", "stamp", t(kind)));
       preview.setAttribute("aria-label", title);
       const canvas = create("canvas");
-      preview.append(canvas);
-      Paint.thumbnail(canvas, c);
+      preview.prepend(canvas);
+      if (partMode) workshop.cover(canvas, c, kind);
+      else Paint.thumbnail(canvas, c);
       const titlebar = create("div", "cardline"),
         words = create("div");
       words.append(
         create("h3", "", title),
-        create("p", "meta", c.author || t("daily")),
+        entry.community
+          ? button("@" + c.author, () => {}, "meta artist")
+          : create("p", "meta", source),
       );
-      titlebar.append(words);
+      const avatar = create("span", "pixel-avatar");
+      avatar.style.background = Paint.colors(c)[0];
+      const head = create("canvas");
+      head.width = 32;
+      head.height = 28;
+      head
+        .getContext("2d")
+        .drawImage(Paint.sprite(c, "actor"), 0, 0, 32, 28, 0, 0, 32, 28);
+      avatar.append(head);
+      titlebar.append(avatar, words);
+      if (entry.community) {
+        words.lastElementChild.title = c.author;
+        words.lastElementChild.classList.add("artist");
+        words.lastElementChild.onclick = () => {
+          if (own) switchTo("gallery");
+          category = "community";
+          $("search").value = c.author;
+          limit = 12;
+          browse();
+        };
+      }
       if (entry.local)
         titlebar.append(
           button(
@@ -423,15 +506,75 @@
       const foot = create("div", "cardbottom");
       foot.append(
         chips(Paint.colors(c)),
-        button(t("help"), () => tutorial("start", c), "plain-link"),
-        button(t("use"), () => apply(c), "dark"),
+        button(t("details"), () => workshop.details(entry), "plain-link"),
+        button(
+          kind === "card" ? t("use") : tr("只用|Use |使う・") + t(kind),
+          () => workshop.use({ ...entry, kind }),
+          "dark",
+        ),
       );
-      a.append(preview, titlebar, foot);
+      a.append(preview, titlebar);
+      if (entry.tags?.length) {
+        let tags = create("div", "tags");
+        for (const tag of entry.tags.slice(0, 3))
+          tags.append(
+            button("#" + tag, () => {
+              $("search").value = tag;
+              category = "all";
+              limit = 12;
+              browse();
+            }),
+          );
+        a.append(tags);
+      }
+      a.append(foot);
       grid.append(a);
     }
     if (own) {
       for (const part of db.parts) {
         const { key, val } = part;
+        if (key === "words") {
+          if (
+            !["all", "words"].includes(category) ||
+            !(part.data?.title || "").toLowerCase().includes(q)
+          )
+            continue;
+          const saved = create("article", "card quote");
+          const head = create("div", "cardline");
+          head.append(
+            create("h3", "", t("words")),
+            starButton(true, () => {
+              db.parts = db.parts.filter((p) => p !== part);
+              persist();
+              browse();
+            }),
+          );
+          saved.append(
+            head,
+            create("strong", "", part.data.title),
+            create("p", "hint", part.data.caption),
+            button(
+              t("use"),
+              () => {
+                change(() => {
+                  for (const k of [
+                    "title",
+                    "caption",
+                    "label",
+                    "badges",
+                    "locale",
+                    "show_tools",
+                  ])
+                    card[k] = clone(part.data[k]);
+                });
+                switchTo("edit");
+              },
+              "dark",
+            ),
+          );
+          grid.append(saved);
+          continue;
+        }
         if (
           !Object.hasOwn(options, key) ||
           (!options[key].includes(val) && val !== "custom")
@@ -469,8 +612,29 @@
         grid.append(item);
       }
     }
-    if (!grid.children.length)
-      grid.append(create("p", "empty", t(own && !q ? "empty" : "noResult")));
+    $("moreWrap").hidden = own || shown <= limit;
+    if (!grid.children.length) {
+      let empty = create("div", "empty");
+      const none = !own && category === "community" && !q;
+      empty.append(
+        create(
+          "p",
+          "",
+          t(none ? "emptyCommunity" : own && !q ? "empty" : "noResult"),
+        ),
+      );
+      if (none)
+        empty.append(button(t("submitWork"), () => workshop.submit(), "dark"));
+      grid.append(empty);
+    }
+    if (!own && category === "all" && !q && !gallery.some((x) => x.community)) {
+      const tip = create("div", "first-work");
+      tip.append(
+        create("span", "", t("emptyCommunity")),
+        button(t("submitWork"), () => workshop.submit()),
+      );
+      grid.append(tip);
+    }
   }
   function switchTo(page) {
     tab = page;
@@ -482,8 +646,14 @@
       explore: "gallery",
       design: "edit",
       favorites: "library",
-    }))
+    })) {
       $(key).classList.toggle("active", value === page);
+      if (value === page) $(key).setAttribute("aria-current", "page");
+      else $(key).removeAttribute("aria-current");
+    }
+    document.body.dataset.view = page;
+    portTitle();
+    limit = 12;
     if (tab === "edit") {
       refresh(true);
       playState();
@@ -687,6 +857,55 @@
     }
     sel.value = chosen;
   }
+  function importPart(key) {
+    const b = button(tr("从文件导入|Import |読み込む・") + t(key), () => {
+      const file = create("input");
+      file.type = "file";
+      file.accept = ".json,application/json";
+      file.onchange = async () => {
+        try {
+          const selected = file.files[0];
+          if (!selected || selected.size > 1400000) throw Error();
+          const obj = JSON.parse(await selected.text());
+          const source = obj?.card || obj;
+          const candidate = clone(card);
+          if (key === "palette") {
+            if (Array.isArray(source)) candidate.colors = source;
+            else if (source?.colors) candidate.colors = source.colors;
+            else if (Object.hasOwn(M.palettes, source?.palette)) {
+              delete candidate.colors;
+              candidate.palette = source.palette;
+            } else throw Error();
+          } else {
+            if (
+              !source ||
+              !["title", "caption", "label", "badges"].some((k) =>
+                Object.hasOwn(source, k),
+              )
+            )
+              throw Error();
+            for (const k of [
+              "title",
+              "caption",
+              "label",
+              "badges",
+              "show_tools",
+              "locale",
+            ])
+              if (Object.hasOwn(source, k)) candidate[k] = source[k];
+          }
+          const next = await validate(candidate);
+          change(() => (card = next), true);
+          status(t("added"));
+        } catch {
+          status(t("bad"));
+        }
+      };
+      file.click();
+    });
+    b.dataset.importPart = key;
+    return b;
+  }
   function controls() {
     const p = $("panels"),
       out = $("controls"),
@@ -730,11 +949,27 @@
           }, true);
         custom.append(input);
       });
-      out.append(create("h4", "", t("custom")), custom);
+      out.append(create("h4", "", t("custom")), custom, importPart("palette"));
     }
     if (panel === "words") {
       const f = create("div", "fields");
-      out.append(f);
+      const collectWords = button(t("pref") + " · " + t("words"), () => {
+        const data = Object.fromEntries(
+          ["title", "caption", "label", "badges", "locale", "show_tools"].map(
+            (k) => [k, clone(card[k])],
+          ),
+        );
+        if (
+          !db.parts.some(
+            (p) =>
+              p.key === "words" &&
+              JSON.stringify(p.data) === JSON.stringify(data),
+          )
+        )
+          db.parts.push({ key: "words", val: "custom", data });
+        if (persist()) status(t("added"));
+      });
+      out.append(f, collectWords, importPart("words"));
       function field(k, value, cb, choices = null) {
         const wrap = create("label", "", t(k));
         const input = create(choices ? "select" : "input");
@@ -850,6 +1085,8 @@
       .querySelectorAll("[data-msg]")
       .forEach((el) => (el.textContent = t(el.dataset.msg)));
     $("search").placeholder = t("search");
+    $("search").setAttribute("aria-label", t("search"));
+    portTitle();
     $("previewLabel").textContent = t("preview");
     $("undo").title = t("undo");
     if (tab === "edit") controls();
@@ -937,7 +1174,25 @@
     persist();
     langSet();
   };
-  $("search").oninput = browse;
+  let limit = 12;
+  function portTitle() {
+    $("portTitle").textContent = t(
+      tab === "gallery" ? "market" : tab === "edit" ? "edit" : "library",
+    );
+    document.title = "Pudding Express · " + $("portTitle").textContent;
+    $("instructions").textContent = t(tab === "gallery" ? "rules" : "help");
+    $("contribute").textContent = t(
+      tab === "library" ? "new" : tab === "edit" ? "embed" : "submitWork",
+    );
+  }
+  $("loadMore").onclick = () => {
+    limit += 12;
+    browse();
+  };
+  $("search").oninput = () => {
+    limit = 12;
+    browse();
+  };
   $("new").onclick = () => {
     let c = clone(gallery[0].card);
     c.name = "My card";
@@ -1029,7 +1284,12 @@
     e.target.value = "";
     try {
       if (f.size > 1400000) throw Error();
-      apply(await validate(JSON.parse(await f.text())));
+      const input = JSON.parse(await f.text());
+      apply(
+        await validate(
+          input?.card && input.consent === true ? input.card : input,
+        ),
+      );
     } catch {
       status(t("bad"));
     }
@@ -1049,6 +1309,7 @@
         });
       let c = clone(card);
       c.assets[key] = src;
+      if (key === "partner" && c.partner === "none") c.partner = "tabby";
       c.author = "";
       c.license = "";
       await validate(c);
@@ -1057,6 +1318,97 @@
       status(t("bad"));
     }
   };
+  const workshop = window.workshopUI({
+    create,
+    button,
+    modal,
+    t,
+    tr,
+    copyText,
+    download,
+    status,
+    apply,
+    openEditor: () => switchTo("edit"),
+    current: () => clone(card),
+    entries: () => gallery,
+    learn: () => tutorial("start"),
+    installCard: (c) => {
+      apply(c);
+      install(false);
+    },
+    redraw: () => {
+      if (tab !== "edit") browse();
+    },
+    library: () => db,
+    save: persist,
+    importCard: () => $("import").click(),
+    takePart: async (other, key) => {
+      const next = clone(card);
+      if (key === "words") {
+        for (const field of [
+          "title",
+          "caption",
+          "label",
+          "badges",
+          "locale",
+          "show_tools",
+        ])
+          next[field] = clone(other[field]);
+      } else if (key === "palette") {
+        next.palette = other.palette;
+        if (other.colors) next.colors = [...other.colors];
+        else delete next.colors;
+      } else if (key === "items") {
+        next.items = other.items;
+        for (let n = 1; n <= 4; n++) {
+          const slot = "item-" + n;
+          if (other.assets[slot]) next.assets[slot] = other.assets[slot];
+          else delete next.assets[slot];
+        }
+      } else {
+        next[key] = other[key];
+        if (other.assets[key]) next.assets[key] = other.assets[key];
+        else delete next.assets[key];
+      }
+      const privateArt = personal.some((entry) =>
+        Object.values(next.assets).includes(entry.card.assets.actor),
+      );
+      next.license =
+        privateArt ||
+        next.license?.toLowerCase().startsWith("private") ||
+        (other.license?.toLowerCase().startsWith("private") &&
+          other.assets?.[key])
+          ? "Private preview only"
+          : "";
+      next.author = "";
+      const checked = await validate(next);
+      const origin = gallery.find((e) => e.community && e.card === other);
+      if (origin)
+        db.credits = [
+          ...new Set([
+            ...(Array.isArray(db.credits) ? db.credits : []),
+            origin.id,
+          ]),
+        ];
+      change(() => (card = checked), true);
+      panel =
+        key === "words"
+          ? "words"
+          : ["scene", "palette"].includes(key)
+            ? "color"
+            : "skin";
+      switchTo("edit");
+    },
+  });
+  $("contribute").onclick = () => {
+    if (tab === "library") $("new").click();
+    else if (tab === "gallery") workshop.startSubmission();
+    else workshop.embed(card);
+  };
+  $("sendWork").onclick = () => workshop.submit();
+  $("instructions").onclick = () =>
+    tab === "gallery" ? workshop.rules() : tutorial("start");
+  $("report").onclick = () => workshop.report();
   const personal = [];
   async function init() {
     await Paint.ready();
@@ -1064,18 +1416,27 @@
     for (const entry of window.LOCAL_CARDS || []) {
       const c = await validate(entry.card);
       if (!c.assets.actor) continue;
-      const tile = { id: entry.id, names: entry.names, card: c };
+      const tile = { id: entry.id, names: entry.names, card: c, private: true };
       extra.push(tile);
       if (!c.assets.partner) personal.push(tile);
     }
     gallery.splice(1, 0, ...extra);
     for (const entry of window.COMMUNITY || []) {
       if (!/^community-[a-z0-9-]+$/.test(entry.id)) continue;
-      gallery.push({
-        id: entry.id,
-        card: await validate(entry.card),
-        community: true,
-      });
+      try {
+        const c = await validate(entry.card);
+        gallery.push({
+          id: entry.id,
+          card: c,
+          community: true,
+          kind: entry.kind || "card",
+          description: entry.description || "",
+          tags: entry.tags || [],
+          source: entry.source || "",
+        });
+      } catch {
+        status(t("bad"));
+      }
     }
     const ctx = $("logo").getContext("2d");
     ctx.drawImage(Paint.load(M.actors.pudding), 0, 0, 32, 28, 0, 0, 32, 28);
@@ -1104,6 +1465,16 @@
         status(t("bad"));
       }
     }
+    const showWork = () => {
+      if (location.hash.startsWith("#work=")) {
+        const id = location.hash.slice(6);
+        const hit = gallery.find((e) => e.id === id);
+        if (hit) workshop.details(hit);
+        else status(t("noResult"));
+      }
+    };
+    showWork();
+    window.addEventListener("hashchange", showWork);
     requestAnimationFrame(loop);
   }
   init().catch((e) => {

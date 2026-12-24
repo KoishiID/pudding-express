@@ -1,5 +1,6 @@
 // No account token in Studio. Only administrators can set a connector at build time.
 window.openInstall = function ({
+  first,
   tr,
   t,
   modal,
@@ -28,7 +29,7 @@ window.openInstall = function ({
     /^https:\/\/[-a-z0-9.]+$/.test(addr);
   const hint = (s) => create("p", "hint", tr(s));
   function link(label, url) {
-    const a = create("a", "setup-link", tr(label) + " ↗");
+    const a = create("a", "setup-link", tr(label));
     a.href = url;
     a.target = "_blank";
     a.rel = "noopener noreferrer";
@@ -371,5 +372,8 @@ window.openInstall = function ({
       ),
     );
   }
-  show(0);
+  if (!first && good()) {
+    repeat = true;
+    show(2);
+  } else show(0);
 };

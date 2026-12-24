@@ -7,8 +7,18 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parents[1] / "docs"
-SCRIPTS = ("media", "catalog", "community", "paint", "encode", "guide", "install", "app")
-CROPS = ("cards", "download", "import", "parts", "save")
+SCRIPTS = (
+    "media",
+    "catalog",
+    "community",
+    "paint",
+    "encode",
+    "guide",
+    "install",
+    "workshop",
+    "app",
+)
+CROPS = ("cards", "download", "import", "parts", "save", "mix", "submission")
 
 
 def build(destination, connect="", submissions=False):
@@ -45,6 +55,7 @@ def build(destination, connect="", submissions=False):
         (destination / part).mkdir()
     paths = [
         "studio/style.css",
+        "studio/promenade.png",
         *(f"studio/{s}.js" for s in SCRIPTS),
         *(f"guide/{s}.png" for s in CROPS),
     ]

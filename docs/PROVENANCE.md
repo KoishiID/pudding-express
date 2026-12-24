@@ -8,4 +8,6 @@ Studio's harbor kitchen, coastal pier, whale, ember, robot, tabby and vehicles a
 
 Pillow is installed separately; its own license and bundled font terms apply to that dependency. No font file is copied into this repository. GitHub is identified only as the service providing the public calendar; this is not an official GitHub project. A user's calendar, third-party data and trademarks are not relicensed by this repository.
 
+The Studio promenade illustration uses an original pixel landscape and this project’s pudding courier, cart and desserts. Tutorial crops show only built-in artwork. Reviewed player submissions have their own author, source and licensing information in the community index. Do not assume the code license replaces a contributor’s asset license.
+
 To refresh the demo, run the installed CLI with --demo, check both images, then copy only the resulting GIF to docs/demo.gif. Never replace it with a live user's render.
