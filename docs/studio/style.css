@@ -2461,3 +2461,129 @@ button.meta.artist {
     font-size: 12px;
   }
 }
+/* A local delivery is a viewer first; the editor keeps its own draft. */
+.parcel {
+  width: min(1010px, 94%);
+  margin: clamp(24px, 6vh, 72px) auto;
+  padding: 22px 24px 14px;
+  border: 1px solid #d7d4bf;
+  background: var(--panel);
+  border-radius: 20px;
+  box-shadow:
+    0 6px 0 #35483716,
+    0 12px 34px #3c553810;
+}
+.parcel-top,
+.parcel-controls,
+.parcel-note,
+.parcel-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.parcel-top,
+.parcel-controls,
+.parcel-note {
+  justify-content: space-between;
+}
+.parcel-top {
+  margin: 0 0 20px;
+}
+.parcel-top h1 {
+  font-size: clamp(22px, 3vw, 32px);
+  overflow-wrap: anywhere;
+  line-height: 1.3;
+}
+.parcel-eyebrow {
+  font:
+    bold 12px/2 Consolas,
+    monospace;
+  letter-spacing: 2px;
+  color: var(--reef);
+}
+.parcel-art {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 11px;
+  image-rendering: pixelated;
+}
+.parcel-art[src^="data:image/png"] {
+  image-rendering: auto;
+}
+.parcel-controls {
+  margin: 16px 0;
+}
+.parcel-switch {
+  gap: 4px;
+  background: #f2eee1;
+  padding: 4px;
+  border-radius: 12px;
+}
+.parcel-switch button {
+  font-size: 14px;
+  background: transparent;
+  border: none;
+}
+.parcel-switch button.active {
+  background: #245a56;
+  color: #fffef4;
+  transition: none;
+}
+.parcel-save {
+  color: #245a56;
+  font-size: 15px;
+}
+.parcel-note {
+  color: var(--sub);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  border-top: 1px dashed var(--line);
+  padding-top: 10px;
+}
+.parcel-note button,
+.parcel-home {
+  font-size: 13px;
+  padding: 7px 10px;
+}
+.parcel-home {
+  background: #e1f1e9;
+  color: #254b48;
+}
+.on-parcel header .bar {
+  grid-template-columns: 1fr auto;
+}
+.on-parcel .bar nav,
+.on-parcel #language,
+.on-parcel #begin,
+.on-parcel #help,
+.on-parcel .right a {
+  display: none;
+}
+@media (max-width: 1160px) {
+  .bar .right:has(.parcel-home) a {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .parcel {
+    padding: 14px 12px;
+  }
+  .parcel-switch {
+    gap: 1px;
+  }
+  .parcel-switch button {
+    padding: 9px 8px;
+    font-size: 12px;
+  }
+  .parcel-note {
+    gap: 4px;
+  }
+  .parcel-top {
+    gap: 13px;
+  }
+  .bar .right:has(.parcel-home) #help {
+    display: none;
+  }
+}

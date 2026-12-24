@@ -72,6 +72,22 @@ class CreatorTests(unittest.TestCase):
                 gif.seek(sample["frame"])
                 gif.load()
         self.assertTrue((out / "proof.png").is_file())
+        html = (out / "Pudding.html").read_text(encoding="utf8")
+        self.assertNotIn('src="studio/', html)
+        self.assertNotIn("private request", html)
+        self.assertIn("form-action 'none'", html)
+        self.assertIn("script-src 'sha256-", html)
+        payload = (
+            html.split('<template id="deliveryPayload"', 1)[1]
+            .split(">", 1)[1]
+            .split("</template>", 1)[0]
+        )
+        embedded = json.loads(base64.b64decode(payload))
+        self.assertEqual(set(embedded), {"card", "gif", "still", "proof"})
+        self.assertEqual(embedded["card"], card)
+        self.assertEqual(
+            base64.b64decode(embedded["gif"].split(",")[1]), (out / "pudding.gif").read_bytes()
+        )
 
     def test_allow_only_the_requested_pixels_and_never_overwrite(self):
         card = self.root / "card.json"

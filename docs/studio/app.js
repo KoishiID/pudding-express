@@ -3,7 +3,10 @@
   const M = window.PUDDING,
     $ = (id) => document.getElementById(id),
     clone = structuredClone;
-  const libKey = "pudding.studio.v1",
+  const parcel = document.getElementById("deliveryPayload");
+  const libKey = parcel
+      ? "pudding.delivery.v1." + parcel.dataset.work
+      : "pudding.studio.v1",
     dictionary = window.WORDS,
     gallery = window.CATALOG;
   let db = { stars: [], cards: [], parts: [], lang: "zh", draft: null };
@@ -1094,7 +1097,13 @@
     else browse();
   }
   function loop(now) {
-    if (tab === "edit" && playing && !document.hidden && !$("modal").open) {
+    if (
+      tab === "edit" &&
+      playing &&
+      !document.hidden &&
+      !$("modal").open &&
+      !document.body.classList.contains("on-parcel")
+    ) {
       const frames = Math.floor((now - last) / 50);
       if (frames > 0) {
         step = (step + Math.min(frames, 5)) % M.frames.length;
@@ -1460,11 +1469,28 @@
       );
       if (db.draft) card = await validate(db.draft);
     } catch {
+      db.draft = null;
       db.cards = [];
       status(t("bad"));
     }
     langSet();
     switchTo("gallery");
+    if (parcel) {
+      await window.openDelivery({
+        payload: parcel,
+        hasDraft: !!db.draft,
+        validate,
+        apply,
+        create,
+        button,
+        tr,
+        t,
+        edit: () => switchTo("edit"),
+        download,
+      });
+      requestAnimationFrame(loop);
+      return;
+    }
     if (location.hash.startsWith("#card=")) {
       try {
         const incoming = await validate(

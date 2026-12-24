@@ -242,6 +242,7 @@ def inspect_sheet(sheet, scene, slot):
 
 def make(args, out):
     from .creator_proof import proof
+    from .delivery import offline_html
 
     if args.job:
         if args.slot:
@@ -296,6 +297,7 @@ def make(args, out):
         visual_review="required",
     )
     write_json(out / "review.json", report)
+    offline_html(out)
     print(
         f"Decoded {len(frames)} frames; {report['score']} contributions. Inspect proof.png before delivery."
     )

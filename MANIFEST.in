@@ -4,3 +4,7 @@ include docs/EMBED.md docs/SKINS.md docs/cart.png docs/sample-skin/actor.png doc
 include tests/test_*.py
 include docs/AUTOMATION.md docs/AGENT_SETUP.md AGENTS.md tools/setup.py
 include .github/workflows/profile.yml
+include docs/index.html docs/studio/style.css docs/studio/promenade.png
+include docs/studio/*.js docs/guide/*.png
+include docs/CREATOR.md
+recursive-include skills/pudding-creator *.md *.json *.py *.png

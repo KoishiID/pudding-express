@@ -11,7 +11,8 @@ class SiteTests(unittest.TestCase):
             dst = Path(temp) / "site"
             build(dst)
             files = [x.relative_to(dst).as_posix() for x in dst.rglob("*") if x.is_file()]
-            self.assertEqual(len(files), 22)
+            self.assertEqual(len(files), 23)
+            self.assertIn("studio/delivery.js", files)
             self.assertIn("studio/creator.js", files)
             self.assertIn("studio/postbud.js", files)
             self.assertIn("guide/submission.png", files)
