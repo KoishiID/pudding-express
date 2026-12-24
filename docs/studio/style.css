@@ -1191,3 +1191,266 @@ dialog a {
     flex-wrap: wrap;
   }
 }
+#begin {
+  font-size: 14px;
+  background: #e1f3e9;
+  border: 1px solid #9bcdb3;
+  color: #173d33;
+  padding: 7px 12px;
+  white-space: nowrap;
+}
+#modal.installer {
+  max-width: min(94vw, 680px);
+  padding: 23px;
+  max-height: 92dvh;
+}
+.installer .modalhead {
+  margin-bottom: 8px;
+}
+.installer #dialogBody {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 17px;
+}
+.setup-rail,
+.setup-choices,
+.setup-fields {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.setup-rail {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  font-size: 14px;
+  color: var(--sub);
+  gap: 5px;
+}
+.setup-rail span {
+  text-align: center;
+  border-top: 4px solid var(--line);
+  padding: 8px 0 0;
+}
+.setup-rail .current {
+  border-color: var(--pop);
+  font-weight: 700;
+  color: var(--ink);
+}
+.setup-rail .past {
+  border-color: #5eb58c;
+}
+.setup-card,
+.setup-nav,
+.setup-manual {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.setup-card {
+  background: #efebe2;
+  border-radius: 14px;
+  padding: 10px;
+  flex-wrap: nowrap;
+  gap: 16px;
+  overflow-wrap: anywhere;
+}
+.setup-card canvas {
+  width: 36%;
+  height: auto;
+  border-radius: 8px;
+  min-width: 0;
+}
+.setup-card strong {
+  font-size: 19px;
+}
+.setup-card p {
+  margin-top: 5px;
+}
+.setup-body {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.setup-body h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.setup-choice {
+  padding: 16px;
+  text-align: left;
+  border: 1px solid #bbc5bc;
+  background: #f1f8f1;
+}
+.setup-choice:hover {
+  border-color: #318765;
+  background: #e0f4e6;
+}
+.setup-choice strong {
+  font-size: 18px;
+}
+.setup-choice strong::after {
+  content: " →";
+  float: right;
+}
+.setup-choice p {
+  font-weight: 400;
+  margin-top: 8px;
+}
+.setup-fields {
+  grid-template-columns: 1.3fr 1fr;
+}
+.setup-fields label {
+  display: grid;
+  font-weight: 650;
+  font-size: 13px;
+  gap: 4px;
+}
+.setup-fields input,
+.setup-body textarea {
+  width: 100%;
+  min-width: 0;
+  font:
+    15px/1.45 Consolas,
+    monospace;
+  background: white;
+}
+.setup-body textarea {
+  margin: 0;
+  resize: none;
+}
+.setup-body code {
+  background: #eee9fe;
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+  border-radius: 6px;
+}
+.setup-nav {
+  gap: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+  justify-content: space-between;
+}
+.setup-nav .plain-link {
+  margin: 0 auto 0 0;
+}
+.setup-body .setup-link {
+  justify-self: start;
+  font-weight: 650;
+  font-size: 14px;
+}
+.setup-auth {
+  padding: 14px;
+  background: #f1f4dc;
+  display: grid;
+  gap: 7px;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.setup-manual textarea {
+  width: 100%;
+}
+.setup-choices .hint {
+  font-size: 13px;
+}
+@media (max-width: 980px) {
+  .right a {
+    display: none;
+  }
+  #begin,
+  #help {
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+}
+@media (max-width: 620px) {
+  .bar {
+    gap: 8px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding: 8px 0 10px;
+  }
+  .bar nav {
+    order: 3;
+    grid-column: 1/-1;
+    padding-bottom: 0;
+  }
+  .bar .brand {
+    font-size: 16px;
+  }
+  .brand canvas {
+    width: 32px;
+  }
+  .right {
+    gap: 5px;
+  }
+  #begin,
+  #help {
+    font-size: 12px;
+    padding: 6px;
+  }
+  .right select {
+    font-size: 12px;
+    max-width: 60px;
+  }
+  .setup-rail {
+    font-size: 12px;
+  }
+  .setup-fields,
+  .setup-choices {
+    grid-template-columns: 1fr;
+  }
+  #modal.installer {
+    padding: 14px;
+  }
+  .installer .modalhead {
+    font-size: 18px;
+  }
+  .setup-nav button {
+    font-size: 13px;
+    padding: 8px 9px;
+  }
+  .setup-card strong {
+    font-size: 16px;
+  }
+  .setup-choice {
+    padding: 12px;
+  }
+  .setup-choice p {
+    margin-top: 3px;
+  }
+  .setup-card {
+    gap: 10px;
+  }
+  .setup-card .hint {
+    font-size: 12px;
+  }
+}
+@media (max-width: 430px) {
+  .bar .brand strong {
+    font-size: 15px;
+  }
+  .brand canvas {
+    width: 26px;
+  }
+  .right {
+    gap: 3px;
+  }
+  .right select {
+    max-width: 49px;
+  }
+  #help,
+  #begin {
+    padding: 5px 4px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  .bar .brand strong {
+    font-size: 13px;
+  }
+  .brand canvas {
+    display: none;
+  }
+  .bar {
+    gap: 4px;
+  }
+}

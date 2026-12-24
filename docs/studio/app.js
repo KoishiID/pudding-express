@@ -101,7 +101,7 @@
   }
   function modal(title) {
     $("dialogTitle").textContent = title;
-    $("modal").classList.remove("course");
+    $("modal").classList.remove("course", "installer");
     const el = $("dialogBody");
     el.replaceChildren();
     if (!$("modal").open) $("modal").showModal();
@@ -988,7 +988,26 @@
     });
   }
   $("help").onclick = () => tutorial("start");
-  $("install").onclick = () => tutorial("github");
+  function install(first) {
+    window.openInstall({
+      first,
+      lang,
+      tr,
+      t,
+      modal,
+      create,
+      button,
+      recipe: clone(card),
+      exportJson,
+      learn: () => tutorial("github"),
+      edit: () => {
+        $("modal").close();
+        switchTo("edit");
+      },
+    });
+  }
+  $("begin").onclick = () => install(true);
+  $("install").onclick = () => install(false);
   $("share").onclick = showShare;
   $("export").onclick = showExport;
   $("close").onclick = () => $("modal").close();

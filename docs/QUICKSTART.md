@@ -45,7 +45,7 @@
 └─ pudding.json             ← 上传到这里（不是 docs，也不是 output）
 ~~~
 
-1. 工作台点 **用到 GitHub**。输入生成仓库，如 octocat/pudding-express；把默认分支改成实际分支。可以选“记住仓库”，只存在当前浏览器。工具生成跳转链接，不验证仓库是否存在。
+1. 首页点 **安装与换肤**，或先在工作台选好作品，再点 **应用到 GitHub**。选择「首次安装」或「换一套皮肤」。输入生成副本，如 octocat/pudding-express 和实际默认分支。「记住仓库」只在本机保存仓库名和分支。手动模式只生成链接，不验证仓库是否存在。
 2. 首次下载配置。若浏览器重名成 pudding (1).json，请改回 pudding.json。点 **打开上传页**，或在 GitHub 仓库 Code → Add file → Upload files。先看差异，确认无敏感文字、密钥或无权分享的图片，点 Commit changes。公开仓库中的内嵌图片也会公开。
 3. 打开 **Actions → Make my dessert calendar → Run workflow**，选择默认分支。等成功后点该次运行的 Summary，复制图片 HTML，放到个人主页 README 或博客。工作流只写自己的 output 分支，不会擅自改你的主页。
 4. 想自动更新：在生成副本 Settings → Secrets and variables → Actions → Variables → New repository variable 添加 **PUDDING_ENABLED** = **true**。启用后每天计划更新，默认分支根目录提交配方变更也会触发。调度可能延迟。删除变量后改回手动。只有内容变化才产生新的图片提交。
@@ -62,12 +62,14 @@ Settings → Pages → Build and deployment
   Save → 等待 Pages 部署成功 → Visit site
 ~~~
 
-用 **Visit site** 给出的地址，不要猜域名。访客共用一个静态编辑器，作品草稿保存在各自浏览器中。网站没有登录用户的权限，也不需要粘贴令牌。要通过一次授权实现以后直接写个人仓库，需要额外的 GitHub App 与受保护的授权服务，本版没有部署它。
+用 **Visit site** 给出的地址，不要猜域名。访客共用一个静态编辑器，作品草稿保存在各自浏览器中。网站本身没有登录用户的权限，也不需要粘贴令牌。
+
+正式部署推荐：先审阅代码并使发布流程进入默认分支。在 Settings → Pages 把 Source 设为 **GitHub Actions**，再到 Actions → **Publish Studio**。首次保持 publish 关闭，只构建白名单静态包。检查通过后，由管理员明确勾选 publish 并运行，通过 github-pages 环境批准后以任务显示的网址为准。无需为每个访客重复建站。无授权服务时保持 PUDDING_CONNECT_ORIGIN 未设置。请勿向站点变量填入任何令牌或客户端密钥。
 
 <a id="again"></a>
 ## 5. 下次换皮肤，不用再下载文件
 
-有配置后：**套用 → 用到 GitHub → 复制整份配置 → 编辑现有配置**。在 GitHub 编辑器全选、粘贴、确认提交。只复制配置文本，不复制账号密钥。开启了自动刷新就等新图；没开就手动 Run workflow。想撤回，恢复前一份配置再运行。只要生成副本和 output 地址没变，主页和博客的图片链接就不需要改。
+有配置后：**套用 → 应用到 GitHub → 换一套皮肤 → 下一步 → 复制整份配置 → 编辑现有配置**。在 GitHub 编辑器全选、粘贴、确认提交。只复制配置文本，不复制账号密钥。开启了自动刷新就等新图；没开就手动 Run workflow。想撤回，恢复前一份配置再运行。只要生成副本和 output 地址没变，主页和博客的图片链接就不需要改。
 
 <a id="faq"></a>
 ## 常见卡点
