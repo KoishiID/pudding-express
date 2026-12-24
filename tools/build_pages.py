@@ -11,10 +11,12 @@ SCRIPTS = ("media", "catalog", "community", "paint", "encode", "guide", "install
 CROPS = ("cards", "download", "import", "parts", "save")
 
 
-def build(destination, connect=""):
+def build(destination, connect="", submissions=False):
     if destination.exists():
         raise ValueError("Choose a new empty output path")
     html = (ROOT / "index.html").read_text(encoding="utf8")
+    if submissions and not connect:
+        raise ValueError("Enable a connector before enabling an inbox")
     if connect:
         u = urlsplit(connect)
         if (
@@ -33,6 +35,10 @@ def build(destination, connect=""):
         )
         html = html.replace("form-action 'none'", "form-action " + connect).replace(
             "<title>", f'<meta name="pudding-connect" content="{connect}">\n    <title>', 1
+        )
+    if submissions:
+        html = html.replace(
+            "<title>", '<meta name="pudding-submissions" content="enabled">\n    <title>', 1
         )
     destination.mkdir(parents=True)
     for part in ("studio", "guide"):
@@ -59,8 +65,13 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("destination", type=Path)
     parser.add_argument("--connect", default="")
+    parser.add_argument(
+        "--submissions",
+        action="store_true",
+        help="Show the private review queue on a connected site",
+    )
     opts = parser.parse_args()
     try:
-        build(opts.destination, opts.connect)
+        build(opts.destination, opts.connect, opts.submissions)
     except (ValueError, OSError) as e:
         parser.error(str(e))

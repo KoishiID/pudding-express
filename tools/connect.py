@@ -21,6 +21,7 @@ from urllib.request import HTTPRedirectHandler, Request, build_opener
 from pudding_express.calendar import demo_calendar
 from pudding_express.route import plan_route
 from pudding_express.studio import Studio, custom_asset, parse_card
+from tools.curate import normalize, queue
 
 ROOT = Path(__file__).resolve().parents[1]
 COOKIE = "__Host-pudding"
@@ -68,6 +69,7 @@ class Settings:
     app: str
     client: str
     secret: str = field(repr=False)
+    inbox: Path | None = None
 
     def __post_init__(self):
         if (
@@ -342,6 +344,7 @@ class Connector:
             raise Stop(400, "需要受信任的 HTTPS 地址。")
         if (method, path) not in {
             ("POST", "/preview"),
+            ("POST", "/submit"),
             ("GET", "/callback"),
             ("POST", "/confirm"),
             ("POST", "/cancel"),
@@ -350,17 +353,25 @@ class Connector:
         cookies = SimpleCookie(env.get("HTTP_COOKIE", ""))
         sid = cookies[COOKIE].value if COOKIE in cookies else ""
         if method == "POST":
-            expected = s.gallery if path == "/preview" else s.service
+            expected = s.gallery if path in ("/preview", "/submit") else s.service
             if env.get("HTTP_ORIGIN") != expected:
                 raise Stop(403, "页面来源不匹配。")
             if env.get("CONTENT_TYPE", "").split(";")[0] != "application/x-www-form-urlencoded":
                 raise Stop(415, "只接受表单请求。")
             length = int(env.get("CONTENT_LENGTH") or 0)
-            if not 0 < length <= (MAX_FORM if path == "/preview" else 256):
+            if not 0 < length <= (MAX_FORM if path in ("/preview", "/submit") else 256):
                 raise Stop(413, "表单大小超出限制。")
             form = one_form(env["wsgi.input"].read(length).decode("utf-8"))
-        if path == "/preview":
-            req = validate_form(form)
+        if path in ("/preview", "/submit"):
+            if path == "/submit":
+                if s.inbox is None:
+                    raise Stop(404, "本站尚未启用投稿队列，请改用 GitHub 投稿。")
+                if set(form) != {"submission"}:
+                    raise Stop(400, "请上传完整投稿包。")
+                submission = normalize(json.loads(form["submission"]))
+                req = {"submission": submission}
+            else:
+                req = validate_form(form)
             verifier = secrets.token_urlsafe(48)
             state = secrets.token_urlsafe(32)
             challenge = (
@@ -379,6 +390,16 @@ class Connector:
                 }
             )
             # A normal link avoids carrying the Studio form's redirect policy to GitHub.
+            if path == "/submit":
+                href = escape("https://github.com/login/oauth/authorize?" + params)
+                return (
+                    200,
+                    [cookie(ticket)],
+                    page(
+                        "确认作品署名",
+                        f'<p>通过 GitHub 确认作者账号。本次仅查询身份，不写入你的仓库。</p><p><a href="{href}">登录并预览投稿</a></p>',
+                    ),
+                )
             destination = escape(req["repo"] + " / " + req["branch"])
             login_url = escape("https://github.com/login/oauth/authorize?" + params)
             install_url = "https://github.com/apps/" + s.app + "/installations/new"
@@ -387,7 +408,7 @@ class Connector:
                 [cookie(ticket)],
                 page(
                     "连接 GitHub",
-                    f'''<code>{destination}</code><p>第一次使用？在 GitHub 安装应用时，仅选择上面的生成副本，不要选全部仓库。完成后回到这里。</p><p><a target="_blank" rel="noopener noreferrer" href="{install_url}">选择允许访问的仓库 ↗</a></p><p><a href="{login_url}">继续登录并预览配置 →</a></p><small>登录不会直接写入文件。十分钟内有效。</small>''',
+                    f'''<code>{destination}</code><p>第一次使用？在 GitHub 安装应用时，仅选择上面的生成副本，不要选全部仓库。完成后回到这里。</p><p><a target="_blank" rel="noopener noreferrer" href="{install_url}">选择允许访问的仓库</a></p><p><a href="{login_url}">继续登录并预览配置 →</a></p><small>登录不会直接写入文件。十分钟内有效。</small>''',
                 ),
             )
         rec = self.take(sid)
@@ -401,6 +422,15 @@ class Connector:
                 raise Stop(403, "授权已取消或请求不匹配。")
             req = rec[1]
             token = self.github.exchange(q["code"], rec[3])
+            if "submission" in req:
+                login = self.github.api(token, "user")["login"]
+                data = normalize(req["submission"], login=login)
+                preview = preview_image(json.dumps(data["card"]).encode())
+                nonce = secrets.token_urlsafe(32)
+                ticket = self.put(("submit", data, nonce))
+                card = data["card"]
+                markup = f'''<code>{escape(card["name"])} · @{escape(login)} · {escape(card["license"])}</code><img style="width:100%;image-rendering:pixelated" src="data:image/png;base64,{preview}" alt="作品预览"><p>{escape(data["description"])}</p><p>来源：{escape(data["source"])}</p><details><summary>核对完整投稿包</summary><pre>{escape(json.dumps(data, ensure_ascii=False, indent=2))}</pre></details><p>确认你有权公开并允许按所选许可再创作。投稿仅进入待审队列，审核通过后才会公开。</p><form method="post" action="/confirm"><input type="hidden" name="ticket" value="{nonce}"><button>提交审核</button> <button formaction="/cancel">取消</button></form>'''
+                return 200, [cookie(ticket)], page("预览投稿", markup)
             reviewed, old = inspect_target(self.github.api, token, req)
             preview = preview_image(req["encoded"])
             req["reviewed"] = reviewed
@@ -417,13 +447,25 @@ class Connector:
             html = f'''<p>当前账号：<strong>{escape(reviewed[0])}</strong></p><code>{target}</code><p>{prior} → <b>{name}</b></p><img style="width:100%;image-rendering:pixelated" src="data:image/png;base64,{preview}" alt="合成日历预览"><small>使用示例数据，实际贡献以生成任务为准。</small><p>确认后，此配置和包含的素材将公开。不会修改个人主页或启用定时任务。</p><details><summary>检查即将写入的完整 JSON</summary><pre>{change}</pre></details><form method="post" action="/confirm"><input type="hidden" name="ticket" value="{nonce}"><p><button type="submit">确认提交配置</button> <button type="submit" formaction="/cancel">取消</button></p></form>'''
             return 200, [cookie(ticket)], page("核对换肤内容", html)
         if (
-            rec[0] != "confirm"
+            rec[0] not in ("confirm", "submit")
             or set(form) != {"ticket"}
             or not secrets.compare_digest(rec[2], form["ticket"])
         ):
             raise Stop(403, "确认请求不匹配。")
         if path == "/cancel":
             return 200, [cookie("")], page("已取消", "<p>没有提交修改。</p>")
+        if rec[0] == "submit":
+            if s.inbox is None:
+                raise Stop(503, "投稿暂时不可用。")
+            receipt = queue(s.inbox, rec[1])
+            return (
+                200,
+                [cookie("")],
+                page(
+                    "已收到，等待审核",
+                    f"<p>请保存投稿编号：</p><code>{receipt}</code><p>这不是发布回执。审核通过、站点重新发布后，作品才会出现在广场。</p>",
+                ),
+            )
         req = rec[1]
         rev = publish(self.github.api, rec[3], req)
         repo = escape(req["repo"])
@@ -491,6 +533,9 @@ def application():
                     "CLIENT_ID",
                     "CLIENT_SECRET",
                 )
-            )
+            ),
+            inbox=Path(os.environ["PUDDING_INBOX"])
+            if os.environ.get("PUDDING_INBOX")
+            else None,
         )
     )
