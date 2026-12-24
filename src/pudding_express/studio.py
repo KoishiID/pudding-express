@@ -195,6 +195,10 @@ def paste(pic, sprite, x, y):
     pic.paste(sprite, (round(x), round(y)), sprite)
 
 
+def actor_pose(index, waiting, impact):
+    return (3 if impact < 4 else 0) if waiting else 1 + index // 3 % 2
+
+
 class Studio:
     def __init__(self, card, days, stops, skin_dir=None):
         self.card = parse_card(card)
@@ -329,7 +333,7 @@ class Studio:
                     paste(layer, self.small[drop.day.level], px - 3, py - 3)
         impact = min(impacts, default=99)
         bounce = [2, 2, 1, -1, 0][impact] if impact < 5 else 0
-        pose = (3 if impact < 4 else 0) if waiting else 1 + index // 3 % 2
+        pose = actor_pose(index, waiting, impact)
         d.line((vx - 22, vy + 5, vx - 9, vy + 5), hot, 2)
         for key in ("partner", "actor"):
             if key not in self.images:

@@ -116,6 +116,23 @@ def draw_frame(index, frame, fixed, pickups, total, palette=PALETTE, skin=None):
     return pic, score
 
 
+def playback(pickups, mode):
+    """The loop starts at the poster, not at the first travel frame."""
+    frames = timeline(pickups)
+    compact = mode == "compact" or (mode == "auto" and len(frames) > 900)
+    if compact:
+        frames = timeline(pickups, compact=True)
+    frame_delay_ms = 70 if compact else FRAME_MS
+    poster_index = len(frames) // 2
+    if pickups:
+        poster_index = next(
+            i
+            for i, (station, tick, _) in enumerate(frames)
+            if station == len(pickups) - 1 and tick == pickups[-1].last_tick - 5
+        )
+    return frames, frame_delay_ms, poster_index
+
+
 def render(
     days: list[Day],
     output: Path,
@@ -130,11 +147,7 @@ def render(
     if not days:
         raise ValueError("A calendar needs dates, even if all contribution counts are zero")
     pickups = plan_route(days)
-    frames = timeline(pickups)
-    compact = mode == "compact" or (mode == "auto" and len(frames) > 900)
-    if compact:
-        frames = timeline(pickups, compact=True)
-    frame_delay_ms = 70 if compact else FRAME_MS
+    frames, frame_delay_ms, poster_index = playback(pickups, mode)
     if skin_dir is not None and theme != "cart":
         raise ValueError("Local PNG skins require the cart theme")
     total = sum(day.count for day in days)
@@ -164,13 +177,6 @@ def render(
         result.paste(strip, (0, image.height))
         return result, score
 
-    poster_index = len(frames) // 2
-    if pickups:
-        poster_index = next(
-            i
-            for i, (station, tick, _) in enumerate(frames)
-            if station == len(pickups) - 1 and tick == pickups[-1].last_tick - 5
-        )
     poster, score = compose(poster_index)
     if score != total:
         raise ValueError("Route did not collect every contribution")
