@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "name": "Postbud · 橘子邮差",
+  "title": "POSTBUD / SEA MAIL",
+  "caption": "",
+  "author": "Pudding Express",
+  "license": "MIT",
+  "scene": "coast",
+  "palette": "soda",
+  "vehicle": "post",
+  "items": "treats",
+  "locale": "zh"
+}

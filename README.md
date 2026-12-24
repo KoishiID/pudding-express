@@ -8,6 +8,10 @@ A little cat parks under three weeks of your GitHub calendar and catches falling
 
 *Offline example: 22 active days, 147 contributions. No real account data.*
 
+## Bring a character
+
+Attach an image to your visual coding agent: **“Make this character push my cart, inspect the rendered GIF and return a Studio card.”** The [Creator skill](skills/pudding-creator/SKILL.md) guides the drawing; the local CLI assembles the poses and checks the actual output. [Try the original Postbud example](docs/CREATOR.md). No model API is bundled.
+
 ## Studio
 
 Browse reviewed community designs, reuse a single part or submit an original skin. [Workshop & attribution](gallery/README.md) · [Illustrated submission steps](docs/QUICKSTART.md#workshop)

@@ -6,6 +6,12 @@
 
 示例是合成数据，22 个活跃日、147 次贡献，不代表个人履历。
 
+## 发一张图，让自己的 Agent 创作
+
+> 把图里的角色做成布丁特快的主角，保留最有辨识度的三个特征。画四个动作，检查实际推车效果，交回可导入的作品，不要发布。
+
+给能看图和执行代码的 Agent 附上参考图即可。[一句话和原创示例](docs/CREATOR.md) · [Pudding Creator Skill](skills/pudding-creator/SKILL.md) · [如何只改眼睛](skills/pudding-creator/references/review.md)
+
 ## 广场与工作台
 
 [创意工坊：投稿、拆件和博客](docs/QUICKSTART.md#workshop) · [收录与素材授权](gallery/README.md)

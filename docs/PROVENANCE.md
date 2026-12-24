@@ -1,5 +1,7 @@
 # Scope and provenance
 
+Postbud, the orange-hood mail carrier in the Creator tutorial, is an original AI-assisted example provided under MIT. Its study is drawn by [reference.py](../skills/pudding-creator/examples/postbud/reference.py); the four poses are authored separately in [draw.py](../skills/pudding-creator/examples/postbud/draw.py). It contains no player uploads. User-supplied references and their adaptations are not covered by this example's terms.
+
 The original pixel cat, cart, calendar scenery and dessert shapes are drawn in Python in this project. Their source and the demo generated from synthetic days are included under the project MIT license to the extent the contributors hold rights in them. Development and pixel design used AI assistance. The sample uses no account export, original profile screenshot, anime fan art, site branding assets or personal technology strip.
 
 The night mountain scene, gate, cart, tabby and supplies are original procedural drawings in src/pudding_express/cart.py. The sample-skin rabbit is an original pixel drawing; docs/cart.png is rendered from offline synthetic data. The optional strip uses text labels, not vendor logos. These additions used AI assistance and have the same MIT terms as the project. Third-party characters, private preview skins, screen recordings and individual exports are not included or relicensed.

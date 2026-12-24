@@ -1,0 +1,5 @@
+[
+  ["idle", 12, 12, "#fffcee"], ["idle", 20, 12, "#fffcee"],
+  ["left", 12, 12, "#fffcee"], ["left", 20, 12, "#fffcee"],
+  ["right", 12, 12, "#fffcee"], ["right", 20, 12, "#fffcee"]
+]
