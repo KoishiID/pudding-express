@@ -107,6 +107,7 @@
       "work-pop",
       "posting",
       "embed-pop",
+      "creator-pop",
     );
     $("modal").scrollTop = 0;
     const el = $("dialogBody");
@@ -1266,18 +1267,25 @@
   $("share").onclick = showShare;
   $("export").onclick = showExport;
   $("close").onclick = () => $("modal").close();
-  $("wish").onclick = () => {
-    let b = modal(t("wish"));
-    const box = create("textarea");
-    box.value = t("brief");
-    box.rows = 7;
-    b.append(
-      box,
-      button(t("copy"), () => copyText(box.value), "dark"),
-      create("p", "hint", t("wishHelp")),
-    );
-    guide(b);
-  };
+  $("wish").onclick = $("creator").onclick = () =>
+    window.startCreator({
+      t,
+      tr,
+      modal,
+      create,
+      button,
+      download,
+      validate,
+      base: clone(card),
+      commit: (next) => {
+        $("modal").close();
+        change(() => (card = clone(next)), true);
+        panel = "skin";
+        step = 175;
+        playing = !reduce.matches;
+        switchTo("edit");
+      },
+    });
   $("import").onchange = async (e) => {
     const f = e.target.files[0];
     if (!f) return;
@@ -1412,6 +1420,8 @@
   const personal = [];
   async function init() {
     await Paint.ready();
+    // The example is a minimal card. Supply missing defaults and decode its custom sprite.
+    window.POSTBUD.card = await validate(window.POSTBUD.card);
     const extra = [];
     for (const entry of window.LOCAL_CARDS || []) {
       const c = await validate(entry.card);

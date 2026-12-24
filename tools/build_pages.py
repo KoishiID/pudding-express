@@ -16,6 +16,8 @@ SCRIPTS = (
     "guide",
     "install",
     "workshop",
+    "postbud",
+    "creator",
     "app",
 )
 CROPS = ("cards", "download", "import", "parts", "save", "mix", "submission")

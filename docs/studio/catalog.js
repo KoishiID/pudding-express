@@ -164,10 +164,11 @@ window.WORDS = {
   preview: "动态预览 · 合成日历|PREVIEW · DEMO DATA|プレビュー · 見本",
   layer: "移动图层|Move layer|移動",
   drag: "选中图层，在画布上拖动。方向键微调，Shift 加速。|Choose a layer and drag on the canvas. Arrow keys nudge; hold Shift for larger steps.|レイヤーを選んでドラッグ。矢印キーで微調整。",
-  wish: "向 AI 许愿|Wish with AI|AI にお願い",
+  creator: "看图创作|From a photo|画像から制作",
+  wish: "交给自己的 Agent|Your own agent|自分の Agent に依頼",
   wishHelp:
-    "复制规格给你的 AI，画好后把透明 PNG 带回来。|Copy a brief to your AI, then import the PNG.|仕様をコピーし、作った PNG を読み込もう。",
-  prompt: "复制画稿要求|Copy brief|仕様をコピー",
+    "参考图和搭配一起交给 Agent，拿回成品后先看再换。|Send your agent the image and design, then review the result.|画像と設定を渡し、完成品を確認してから適用。",
+  prompt: "看图创作|From a photo|画像から制作",
   actor: "主角|Courier|主役",
   partner: "搭档|Partner|相棒",
   scene: "背景|Scene|背景",
@@ -226,8 +227,6 @@ window.WORDS = {
   how: "JSON 保存搭配，GIF 和 PNG 保存示例图。|JSON saves a design. GIF and PNG capture demo data.|JSON は設定、GIF と PNG は見本画像です。",
   open: "使用与投稿指南|Publishing guide|投稿ガイド",
   bad: "文件无效、过大或不符合素材规范。|Unsupported size or invalid file.|形式かサイズが不正です。",
-  brief:
-    "制作一张原创像素精灵表，透明 PNG，128×28 像素，四格分别为待机、左步、右步、接货。每格 32×28，脚底第 28 行，手在 (26,18)，保留透明边界。不要文字、标志或他人角色。创意：|Make an original, transparent 128×28 PNG pixel sprite sheet. Four 32×28 cells: idle, left step, right step, catch. Feet on row 28; paw near (26,18). No logos, text or third-party characters. Idea:|透明な128×28pxのオリジナルドット絵。32×28の4コマ（待機・左・右・受取）。足は28行目、手は(26,18)。ロゴ・文字・既存キャラなし。希望：",
   upload: "上传本地 PNG|Add local PNG|PNG を追加",
   remove: "移除|Remove|削除",
   custom: "自定义|Custom|カスタム",
