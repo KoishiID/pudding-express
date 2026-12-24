@@ -232,7 +232,12 @@ window.openInstall = function ({
             ),
           ),
         );
-      if (connected) {
+      if (
+        connected &&
+        !String(recipe.license || "")
+          .toLowerCase()
+          .startsWith("private")
+      ) {
         const form = create("form", "setup-auth");
         form.method = "post";
         form.action = addr + "/preview";
@@ -273,7 +278,9 @@ window.openInstall = function ({
       } else
         body.append(
           hint(
-            "手动模式 · 本站未连接授权服务，不会替你提交。|Manual mode. No authorization service is configured.|手動モード。自動コミットはありません。",
+            connected
+              ? "此配方标记为私人预览，已关闭在线提交。|Online submission disabled for a private recipe.|個人用のためオンライン送信は無効です。"
+              : "手动模式 · 本站未连接授权服务，不会替你提交。|Manual mode. No authorization service is configured.|手動モード。自動コミットはありません。",
           ),
         );
       const manual = create("div", "setup-manual");

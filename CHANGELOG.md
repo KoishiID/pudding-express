@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Set up a generator or switch skins from Studio. The Pages workflow is manual and the GitHub App connector is optional.
+
 - Serve pre-rendered PNGs and GIFs over HTTPS. A visitor never starts a render.
 
 - Night cart, local sprite sheets and an optional footer. Run `pudding-express --version` to check which build is actually installed.
