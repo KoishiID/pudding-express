@@ -6,5 +6,5 @@ include docs/AUTOMATION.md docs/AGENT_SETUP.md AGENTS.md tools/setup.py
 include .github/workflows/profile.yml
 include docs/index.html docs/studio/style.css docs/studio/promenade.png
 include docs/studio/*.js docs/guide/*.png
-include docs/CREATOR.md
+include docs/CREATOR.md docs/AGENT_BRIDGE.md tools/agent_demo.py
 recursive-include skills/pudding-creator *.md *.json *.py *.png

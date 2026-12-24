@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Open a finished calendar as a single offline HTML file and keep editing. Optional local agent tools accept a four-pose sheet or a pixel drawing and return real rendered proof.
+
 - Set up a generator or switch skins from Studio. The Pages workflow is manual and the GitHub App connector is optional.
 
 - Serve pre-rendered PNGs and GIFs over HTTPS. A visitor never starts a render.

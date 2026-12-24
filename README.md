@@ -10,6 +10,8 @@ A little cat parks under three weeks of your GitHub calendar and catches falling
 
 ## Bring a character
 
+[Connect your agent](docs/AGENT_BRIDGE.md) or use the CLI. Both return **Pudding.html**: open the original animation and continue editing without importing JSON.
+
 Attach an image to your visual coding agent: **“Make this character push my cart, inspect the rendered GIF and return a Studio card.”** The [Creator skill](skills/pudding-creator/SKILL.md) guides the drawing; the local CLI assembles the poses and checks the actual output. [Try the original Postbud example](docs/CREATOR.md). No model API is bundled.
 
 ## Studio

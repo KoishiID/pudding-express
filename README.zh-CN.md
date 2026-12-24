@@ -8,6 +8,8 @@
 
 ## 发一张图，让自己的 Agent 创作
 
+[直连自己的 Agent](docs/AGENT_BRIDGE.md) · [一条命令试做月光夜邮](tools/agent_demo.py)。现在双击成品 **Pudding.html** 就能看、改、导出，不必手动导入 JSON。
+
 > 把图里的角色做成布丁特快的主角，保留最有辨识度的三个特征。画四个动作，检查实际推车效果，交回可导入的作品，不要发布。
 
 给能看图和执行代码的 Agent 附上参考图即可。[一句话和原创示例](docs/CREATOR.md) · [Pudding Creator Skill](skills/pudding-creator/SKILL.md) · [如何只改眼睛](skills/pudding-creator/references/review.md)

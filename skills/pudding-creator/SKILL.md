@@ -7,6 +7,12 @@ description: Turn a user-supplied character reference, local pudding-wish/1 task
 
 **The user supplies a character and a sentence. You do the art, integration and visual review.** Do not hand back a prompt or ask the user to draw a sprite. Reply in their language. Your job ends at local delivery unless they separately approve publication. Do not change a profile or send a reference to another service.
 
+## Direct tools when available
+
+Prefer [the local stdio bridge](../../docs/AGENT_BRIDGE.md) when already connected. For a visible chat attachment, interpret the art yourself and send a drawing to **pudding_from_chat**. Do not ask the user to save the original photo or shuttle JSON. See [the original example](examples/moonlight.json) for the exact drawing structure. For files explicitly provided in the dedicated inbox, call **pudding_prepare** and inspect its image, then **pudding_draw** with a sheet name or your drawing. Do not treat filenames as URLs. If an attachment is not accessible, ask the user to provide it rather than pretending to have seen it.
+
+Keep the returned work_id for the conversation. Inspect proof images; use **pudding_revise** for bounded edits, **pudding_inspect** to see the final preview and proof without rendering again. A successful tool call is not aesthetic approval. No publication, login or client configuration changes are implied. If these tools are unavailable, use the CLI below.
+
 ## 1. Understand the request
 
 Use a trusted checkout of Pudding Express with the creator CLI installed. If not installed, use a local Python 3.11+ environment with the current checkout. Read [the guide](../../docs/CREATOR.md) for the exact example. No token or network is needed for a prepared environment. The example art is not a default for other characters.
@@ -45,4 +51,4 @@ Use --slot partner for a partner revision. You can alternatively pass --sheet in
 
 ## 5. Hand back the work
 
-Give the user an inline preview and **one directly importable pudding.json**, plus the GIF, PNG, actor/partner sheet and proof. Keep private inputs, local paths, task, optional notes and scripts separate. Never bundle the reference by default. Say which preview uses synthetic data and what remains unverified. Do not automatically upload, install a profile or submit to a gallery. A returned card is not permission to publish.
+Lead with the **editable Pudding.html** and an inline preview. Keep pudding.json, the GIF, PNG, sprite and proof available for further work. Keep private inputs, local paths, task, optional notes and scripts separate. Never bundle the reference by default. Say which preview uses synthetic data and what remains unverified. Do not automatically upload, install a profile or submit to a gallery. A returned card is not permission to publish.
